@@ -11,7 +11,11 @@ window.TM_CONFIG = {
   SESSAO_MIN: 120,
   /* mensagem que fica copiada quando o lead toca em "Quero operar com vocês" */
   MSG_OPERAR: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.',
-  START_OPERAR: 'quero_operar'
+  START_OPERAR: 'quero_operar',
+  /* link de cadastro (afiliado) usado nos pop-ups de depósito */
+  CADASTRO_URL: 'https://quotex.com/sign-up?lid=223661',
+  /* intervalo mínimo entre dois pop-ups, em minutos */
+  POPUP_INTERVALO_MIN: 10
 };
 
 (function () {

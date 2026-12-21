@@ -1054,6 +1054,7 @@ function renderResult(R){
   $('r-again').addEventListener('click',function(){confettiRun++;startRun();});
   $('r-home').addEventListener('click',function(){confettiRun++;renderHome();show('v-home');});
   countUp($('hero-num'),R.score,function(){var el=$('hero-score');if(el)el.classList.add('pop');});
+  try{window.dispatchEvent(new CustomEvent('tm:resultado',{detail:{score:R.score}}));}catch(e){}
   if(top){confetti('perfect');try{if(navigator.vibrate)navigator.vibrate([80,60,140]);}catch(e){}}
 }
 

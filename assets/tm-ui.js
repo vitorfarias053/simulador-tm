@@ -31,26 +31,34 @@
   }, 500);
 })();
 
-/* ===== Sessões ao vivo: selo AO VIVO + pop-up "Quero operar com vocês" ===== */
+/* ===== Sessões ao vivo + sistema de pop-ups de conversão ===== */
 (function () {
   var C = window.TM_CONFIG || {};
   var SES = C.SESSOES || ['08:30', '16:30', '23:30'], DUR = C.SESSAO_MIN || 120;
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
-  var MSG = C.MSG_OPERAR || 'Olá! Quero operar com vocês.';
-  var LINK = SUP + (C.START_OPERAR ? '?start=' + encodeURIComponent(C.START_OPERAR) : '');
+  var CAD = C.CADASTRO_URL || 'https://quotex.com/sign-up?lid=223661';
+  var GAP = (C.POPUP_INTERVALO_MIN || 10) * 60000;
+  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  function supLink(start) { return SUP + (start ? '?start=' + encodeURIComponent(start) : ''); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function hm(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
-  /* minutos desde 00:00 no horário de Brasília (UTC-3) e o dia */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function brl(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function stGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function stSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function copy(t) { try { if (t && navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () {}); } catch (e) {} }
+
+  /* ---------- sessões ---------- */
   function brNow() { var d = new Date(Date.now() - 3 * 3600 * 1000); return { min: d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60, day: d.toISOString().slice(0, 10) }; }
   function status() {
     var n = brNow(), best = null;
     for (var i = 0; i < SES.length; i++) {
       var p = SES[i].split(':'), st = (+p[0]) * 60 + (+p[1]);
-      for (var off = -1440; off <= 0; off += 1440) { /* sessão de ontem que passa da meia-noite */
-        var s0 = st + off, e0 = s0 + DUR;
-        if (n.min >= s0 && n.min < e0) {
+      for (var off = -1440; off <= 0; off += 1440) {
+        var s0 = st + off;
+        if (n.min >= s0 && n.min < s0 + DUR) {
           var day = off ? new Date(Date.now() - 3 * 3600 * 1000 - 86400000).toISOString().slice(0, 10) : n.day;
-          return { live: true, start: hm(st), end: hm(st + DUR), left: Math.ceil(e0 - n.min), key: day + '_' + SES[i] };
+          return { live: true, start: hm(st), key: day + '_' + SES[i] };
         }
       }
       var until = st - n.min; if (until <= 0) until += 1440;
@@ -59,87 +67,161 @@
     return { live: false, next: best.start, until: Math.ceil(best.until) };
   }
   function fmtUntil(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? pad(r) : '') : r + ' min'; }
-  function stGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function stSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function sessionLine() { var s = status(); return s.live ? 'Estamos <b>AO VIVO</b> agora, na sessão das ' + s.start + '.' : 'A próxima sessão começa às <b>' + s.next + '</b>.'; }
 
+  /* ---------- jornada do lead (fica salva no aparelho) ---------- */
+  var J = { get: function (k) { return stGet('tm_j_' + k) === '1'; }, set: function (k) { stSet('tm_j_' + k, '1'); } };
+
+  /* ---------- estilos ---------- */
   var css = '' +
     '.tm-live{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:10px;padding:10px 14px;font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.35}' +
     '.tm-live.on{background:rgba(255,59,92,.12);border:1px solid rgba(255,59,92,.6);color:#ffd6dd}' +
     '.tm-live.off{background:#0a2529;border:1px solid #164a51;color:#86b2b6}' +
-    '.tm-live b{color:#fff}' +
-    '.tm-live > span:not(.tm-dot){flex:1 1 180px;min-width:0}' +
+    '.tm-live b{color:#fff}.tm-live > span:not(.tm-dot){flex:1 1 180px;min-width:0}' +
     '.tm-dot{width:10px;height:10px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 0 rgba(255,59,92,.7);animation:tmLive 1.6s infinite;flex:none}' +
     '.tm-live.off .tm-dot{background:#4b6b70;animation:none}' +
     '.tm-live a{margin-left:auto;color:#fff;background:#ff3b5c;border-radius:6px;padding:7px 12px;text-decoration:none;font-weight:600;font-size:13px}' +
     '.tm-pill{display:inline-flex;align-items:center;gap:6px;font:700 11px "IBM Plex Sans",sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px;white-space:nowrap}' +
     '.tm-pill.on{background:rgba(255,59,92,.18);color:#ff8fa3;border:1px solid rgba(255,59,92,.6)}' +
-    '.tm-pill.off{background:#262a39;color:#a0a7ba;border:1px solid #3c4359}' +
-    '.tm-pill .tm-dot{width:8px;height:8px}' +
+    '.tm-pill.off{background:#262a39;color:#a0a7ba;border:1px solid #3c4359}.tm-pill .tm-dot{width:8px;height:8px}' +
     '.tm-modal{position:fixed;inset:0;z-index:80;background:rgba(2,10,12,.78);display:flex;align-items:center;justify-content:center;padding:16px}' +
     '.tm-modal[hidden]{display:none}' +
-    '.tm-box{width:min(100%,420px);background:#0a2529;border:1px solid rgba(255,59,92,.7);border-radius:14px;padding:24px 20px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px rgba(255,59,92,.25);font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color:#dff6f7;animation:tmIn .35s ease-out}' +
+    '.tm-box{--c:#27e6f2;width:min(100%,420px);background:#0a2529;border:1px solid var(--c);border-radius:14px;padding:24px 20px 18px;text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 40px color-mix(in srgb,var(--c) 25%,transparent);font-family:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color:#dff6f7;animation:tmIn .35s ease-out}' +
+    '.tm-box.live{--c:#ff3b5c}.tm-box.gold{--c:#ffc857}.tm-box.green{--c:#2fe39b}' +
+    '.tm-box .ic{font-size:44px;line-height:1}' +
     '.tm-box .tag{align-self:center;display:inline-flex;align-items:center;gap:8px;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.14em;color:#ff8fa3}' +
-    '.tm-box h2{margin:0;font:700 24px/1.2 "Chakra Petch",sans-serif;color:#fff;text-transform:none;letter-spacing:.02em}' +
-    '.tm-box p{margin:0;color:#c3e3e6;font-size:15px;line-height:1.45}' +
-    '.tm-box .go{display:block;background:#229ED9;color:#fff;text-decoration:none;border-radius:8px;padding:15px;font:700 16px "Chakra Petch",sans-serif;letter-spacing:.04em;min-height:48px}' +
-    '.tm-box .no{background:none;border:0;color:#86b2b6;font:inherit;font-size:14px;cursor:pointer;padding:8px;min-height:40px}' +
+    '.tm-box h2{margin:0;font:700 23px/1.2 "Chakra Petch",sans-serif;color:#fff;text-transform:none;letter-spacing:.02em}' +
+    '.tm-box p{margin:0;color:#c3e3e6;font-size:15px;line-height:1.45}.tm-box p b{color:#fff}' +
+    '.tm-box .go{display:block;background:var(--c);color:#03181b;text-decoration:none;border:0;cursor:pointer;border-radius:8px;padding:15px;font:700 16px "Chakra Petch",sans-serif;letter-spacing:.03em;min-height:48px}' +
+    '.tm-box .go.tg{background:#229ED9;color:#fff}' +
+    '.tm-box .alt{display:block;background:transparent;color:#dff6f7;text-decoration:none;border:1px solid #164a51;border-radius:8px;padding:12px;font:600 15px "Chakra Petch",sans-serif;cursor:pointer;min-height:44px}' +
+    '.tm-box .no{background:none;border:0;color:#86b2b6;font:inherit;font-size:14px;cursor:pointer;padding:6px;min-height:40px}' +
     '.tm-box .hint{font-size:13px;color:#86b2b6}' +
+    '.tm-lab{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;background:#ffc857;color:#2a1d00;border:0;border-radius:999px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;min-height:40px}' +
+    '.tm-lab[hidden]{display:none}' +
+    '.tm-labp{position:fixed;left:12px;bottom:70px;z-index:81;width:min(92vw,320px);background:#0a2529;border:1px solid #ffc857;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:"IBM Plex Sans",sans-serif}' +
+    '.tm-labp[hidden]{display:none}.tm-labp h4{margin:0 0 4px;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.12em;color:#ffc857;text-transform:uppercase}' +
+    '.tm-labp button{text-align:left;background:#0e3036;border:1px solid #164a51;color:#dff6f7;border-radius:8px;padding:10px 12px;font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;min-height:40px}' +
+    '.tm-labp button.rst{border-color:#ffc857;color:#ffe3a3}.tm-labp p{margin:2px 0 0;font-size:12px;color:#86b2b6}' +
     '@keyframes tmLive{0%{box-shadow:0 0 0 0 rgba(255,59,92,.7)}70%{box-shadow:0 0 0 8px rgba(255,59,92,0)}100%{box-shadow:0 0 0 0 rgba(255,59,92,0)}}' +
     '@keyframes tmIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion:reduce){.tm-dot,.tm-box{animation:none}}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var stl = document.createElement('style'); stl.textContent = css; document.head.appendChild(stl);
 
-  function copyMsg() { try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MSG).catch(function () {}); } catch (e) {} }
-
-  /* pop-up */
+  /* ---------- pop-ups ---------- */
   var modal = document.createElement('div');
   modal.className = 'tm-modal'; modal.hidden = true;
-  modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'tm-live-t');
-  function fillModal(s) {
-    modal.innerHTML = '<div class="tm-box"><span class="tag"><span class="tm-dot"></span>AO VIVO AGORA</span>' +
-      '<h2 id="tm-live-t">Estamos nas sessões!</h2>' +
-      '<p>Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.start) + '</b>. Deseja operar com a gente?</p>' +
-      '<a class="go" id="tm-live-go" href="' + esc(LINK) + '" target="_blank" rel="noopener">Quero operar com vocês</a>' +
-      '<p class="hint">A mensagem já vai copiada: no Telegram, é só colar e enviar.</p>' +
-      '<button class="no" id="tm-live-no" type="button">Agora não</button></div>';
-    document.getElementById('tm-live-go').addEventListener('click', function () { copyMsg(); setTimeout(close, 300); });
-    document.getElementById('tm-live-no').addEventListener('click', close);
-  }
+  modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-labelledby', 'tm-pop-t');
   function close() { modal.hidden = true; }
   modal.addEventListener('click', function (e) { if (e.target === modal) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) close(); });
-
-  function inBroker() { var br = document.getElementById('v-broker'); return !!(br && !br.hidden); }
+  function inBroker() { var b = document.getElementById('v-broker'); return !!(b && !b.hidden); }
   function inLogin() { var l = document.getElementById('v-login'); return !!(l && !l.hidden); }
+  function busy() { return inBroker() || inLogin() || !modal.hidden; }
 
-  function render() {
+  /* cada pop-up: id, quanto tempo esperar para repetir (min), e o conteúdo */
+  var POPS = {
+    ao_vivo: { again: 0, build: function () { var s = status(); return { cls: 'live', top: '<span class="tag"><span class="tm-dot"></span>AO VIVO AGORA</span>', title: 'Estamos nas sessões!', text: 'Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.live ? s.start : s.next) + '</b>. Deseja operar com a gente?', go: { label: 'Quero operar com vocês', href: supLink('quero_operar'), tg: true, msg: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.' }, hint: 'A mensagem já vai copiada: no Telegram, é só colar e enviar.' }; } },
+    aprovado: { again: 720, build: function () { return { cls: 'gold', ic: '🏆', title: 'Você está pronto para a conta real', text: 'Você foi aprovado no treino. Agora é criar sua conta na corretora, fazer seu 1º depósito e operar os sinais com a gente. ' + sessionLine(), go: { label: 'Criar conta e fazer meu 1º depósito', href: CAD }, alt: { label: 'Falar com o suporte antes', href: supLink('aprovado'), msg: 'Olá! Fui aprovado no simulador e quero começar na conta real.' }, hint: 'Comece com um valor que você pode perder.' }; } },
+    nota_baixa: { again: 180, build: function () { return { ic: '💪', title: 'Quer ajuda para chegar no 10?', text: 'O suporte te mostra em poucos minutos o que ajustar na sua entrada. Depois é só treinar de novo.', go: { label: 'Falar com o suporte', href: supLink('ajuda_treino'), tg: true, msg: 'Olá! Fiz o treino no simulador e quero ajuda para melhorar minha nota.' }, hint: 'A mensagem já vai copiada: é só colar e enviar.', no: 'Vou treinar de novo' }; } },
+    calculadora: { again: 720, build: function (d) { d = d || {}; return { cls: 'green', ic: '📊', title: 'Sua estratégia está pronta', text: (d.banca ? 'Com banca de <b>' + brl(d.banca) + '</b>: entrada de <b>' + brl(d.entrada) + '</b> e 1º gale de <b>' + brl(d.gale) + '</b>. ' : '') + 'Quer colocar em prática com os sinais do grupo? ' + sessionLine(), go: { label: 'Abrir minha conta e depositar', href: CAD }, alt: { label: 'Tirar dúvida com o suporte', href: supLink('calculadora'), msg: 'Olá! Montei meu gerenciamento na calculadora e quero começar.' }, hint: 'Comece com um valor que você pode perder.' }; } },
+    voltou: { again: 360, build: function () {
+      var step;
+      if (!J.get('treinou')) step = { t: 'Faça o treino no simulador: leva uns 10 minutos e você sai sabendo executar o sinal.', go: { label: 'Fazer o treino agora', href: BASE + 'simulador/' } };
+      else if (!J.get('aprovado')) step = { t: 'Você já treinou. Tente de novo e conquiste seu certificado de aprovado.', go: { label: 'Treinar de novo', href: BASE + 'simulador/' } };
+      else if (!J.get('calc')) step = { t: 'Você já foi aprovado! Agora monte seu gerenciamento na calculadora.', go: { label: 'Abrir a calculadora', href: BASE + 'calculadora/' } };
+      else step = { t: 'Você já está pronto para a conta real. ' + sessionLine(), go: { label: 'Criar conta e fazer meu 1º depósito', href: CAD } };
+      return { ic: '👋', title: 'Que bom te ver de novo!', text: step.t, go: step.go, no: 'Agora não' }; } },
+    aula_fim: { again: 30, build: function () { var s = status(); return { ic: '🎓', title: 'Aula concluída!', text: 'Que tal colocar em prática? ' + sessionLine(), go: s.live ? { label: 'Quero operar com vocês', href: supLink('quero_operar'), tg: true, msg: 'Olá! Terminei uma aula e quero operar com vocês.' } : { label: 'Treinar no simulador', href: BASE + 'simulador/' }, no: 'Próxima aula' }; } }
+  };
+
+  function show(id, data, force) {
+    var P = POPS[id]; if (!P) return false;
+    if (!force) {
+      if (busy()) return false;
+      var now = Date.now();
+      if (id !== 'ao_vivo' && now - (+stGet('tm_pop_last') || 0) < GAP) return false;
+      if (P.again && now - (+stGet('tm_pop_' + id) || 0) < P.again * 60000) return false;
+    }
+    var c = P.build(data);
+    var h = '<div class="tm-box ' + (c.cls || '') + '">' + (c.top || (c.ic ? '<div class="ic" aria-hidden="true">' + c.ic + '</div>' : '')) +
+      '<h2 id="tm-pop-t">' + c.title + '</h2><p>' + c.text + '</p>' +
+      '<a class="go' + (c.go.tg ? ' tg' : '') + '" id="tm-pop-go" href="' + esc(c.go.href) + '"' + (/^https?:/.test(c.go.href) ? ' target="_blank" rel="noopener"' : '') + '>' + c.go.label + '</a>' +
+      (c.alt ? '<a class="alt" id="tm-pop-alt" href="' + esc(c.alt.href) + '" target="_blank" rel="noopener">' + c.alt.label + '</a>' : '') +
+      (c.hint ? '<p class="hint">' + c.hint + '</p>' : '') +
+      '<button class="no" id="tm-pop-no" type="button">' + (c.no || 'Agora não') + '</button></div>';
+    modal.innerHTML = h; modal.hidden = false;
+    document.getElementById('tm-pop-go').addEventListener('click', function () { copy(c.go.msg); setTimeout(close, 250); });
+    var alt = document.getElementById('tm-pop-alt'); if (alt) alt.addEventListener('click', function () { copy(c.alt.msg); setTimeout(close, 250); });
+    document.getElementById('tm-pop-no').addEventListener('click', close);
+    stSet('tm_pop_last', String(Date.now())); stSet('tm_pop_' + id, String(Date.now()));
+    try { document.getElementById('tm-pop-go').focus(); } catch (e) {}
+    return true;
+  }
+  /* fila: se não dá para mostrar agora (ex.: lead operando), tenta de novo depois */
+  var queue = [];
+  function want(id, data, delay) { setTimeout(function () { if (!show(id, data)) queue.push({ id: id, data: data, at: Date.now() }); }, delay || 0); }
+  function drain() { if (!queue.length || busy()) return; var q = queue[0]; if (Date.now() - q.at > 30 * 60000) { queue.shift(); return; } if (show(q.id, q.data)) queue.shift(); }
+
+  /* ---------- gatilhos ---------- */
+  window.addEventListener('tm:resultado', function (e) {
+    var sc = e.detail && e.detail.score; J.set('treinou');
+    if (sc >= 8) { J.set('aprovado'); want('aprovado', null, 9000); }
+    else want('nota_baixa', null, 9000);
+  });
+  var calcT = null;
+  window.addEventListener('tm:calc', function (e) { J.set('calc'); clearTimeout(calcT); var d = e.detail; calcT = setTimeout(function () { want('calculadora', d); }, 8000); });
+  window.addEventListener('tm:aula_fim', function () { want('aula_fim', null, 1500); });
+
+  function renderLive() {
     var s = status();
-    /* faixa nas páginas que têm o espaço <div id="tm-live"> */
     var slot = document.getElementById('tm-live');
     if (slot) {
       slot.className = 'tm-live ' + (s.live ? 'on' : 'off');
       slot.innerHTML = s.live
-        ? '<span class="tm-dot"></span><span><b>AO VIVO</b> · sessão das ' + s.start + ' acontecendo agora</span><a href="' + esc(LINK) + '" target="_blank" rel="noopener" class="tm-live-cta">Operar agora</a>'
+        ? '<span class="tm-dot"></span><span><b>AO VIVO</b> · sessão das ' + s.start + ' acontecendo agora</span><a href="' + esc(supLink('quero_operar')) + '" target="_blank" rel="noopener" class="tm-live-cta">Operar agora</a>'
         : '<span class="tm-dot"></span><span>Próxima sessão às <b>' + s.next + '</b> · em ' + fmtUntil(s.until) + '</span>';
-      var cta = slot.querySelector('.tm-live-cta'); if (cta) cta.addEventListener('click', copyMsg);
+      var cta = slot.querySelector('.tm-live-cta'); if (cta) cta.addEventListener('click', function () { copy('Olá! Vi que a sessão está ao vivo e quero operar com vocês.'); });
     }
-    /* selo na corretora do simulador */
     var top = document.querySelector('#v-broker .qx-top');
     if (top) {
       var pill = document.getElementById('tm-pill');
-      if (!pill) { pill = document.createElement('span'); pill.id = 'tm-pill'; var dep = document.getElementById('b-dep'); top.insertBefore(pill, dep || null); }
+      if (!pill) { pill = document.createElement('span'); pill.id = 'tm-pill'; top.insertBefore(pill, document.getElementById('b-dep') || null); }
       pill.className = 'tm-pill ' + (s.live ? 'on' : 'off');
       pill.innerHTML = '<span class="tm-dot"></span>' + (s.live ? 'AO VIVO' : 'Próx. ' + s.next);
-      pill.title = s.live ? 'Sessão das ' + s.start + ' acontecendo agora' : 'Próxima sessão às ' + s.next;
     }
-    /* pop-up: uma vez por sessão, fora da corretora e fora da tela de login */
-    if (s.live && modal.hidden && !inBroker() && !inLogin() && stGet('tm_live_seen') !== s.key) {
-      stSet('tm_live_seen', s.key); fillModal(s); modal.hidden = false;
-      try { document.getElementById('tm-live-go').focus(); } catch (e) {}
-    }
+    if (s.live && !busy() && stGet('tm_live_seen') !== s.key) { if (show('ao_vivo')) stSet('tm_live_seen', s.key); }
   }
-  function boot() { document.body.appendChild(modal); render(); setInterval(render, 20000); }
+  function tick() { renderLive(); drain(); }
+
+  /* "voltou ao site": no menu, se a última visita foi há mais de 6 horas */
+  function checkReturn() {
+    if (!document.getElementById('v-menu')) return;
+    var last = +stGet('tm_last_visit') || 0, now = Date.now();
+    stSet('tm_last_visit', String(now));
+    if (last && now - last > 6 * 3600 * 1000) want('voltou', null, 2500);
+  }
+
+  /* ---------- painel de teste (só no modo teste) ---------- */
+  function lab() {
+    if (!(window.TMAuth && TMAuth.isTestMode())) return;
+    var b = document.createElement('button'); b.className = 'tm-lab'; b.type = 'button'; b.textContent = '🧪 Testar pop-ups';
+    var p = document.createElement('div'); p.className = 'tm-labp'; p.hidden = true;
+    var items = [['ao_vivo', 'Sessão ao vivo começou'], ['aprovado', 'Aprovado no simulador (nota 8+)'], ['nota_baixa', 'Nota baixa no simulador'], ['calculadora', 'Calculou o gerenciamento'], ['voltou', 'Voltou ao site'], ['aula_fim', 'Terminou uma aula']];
+    p.innerHTML = '<h4>Teste de pop-ups</h4>' + items.map(function (it) { return '<button type="button" data-p="' + it[0] + '">' + it[1] + '</button>'; }).join('') +
+      '<button type="button" class="rst" data-p="reset">Zerar tudo (virar lead novo)</button><p>Aparece só no modo teste. Os leads não veem este painel.</p>';
+    p.addEventListener('click', function (e) {
+      var t = e.target.closest('button[data-p]'); if (!t) return; var id = t.getAttribute('data-p');
+      if (id === 'reset') { Object.keys(localStorage).forEach(function (k) { if (/^tm_(pop_|j_|live_seen|last_visit)/.test(k)) stSet(k, null); }); t.textContent = 'Pronto! Contadores zerados'; setTimeout(function () { t.textContent = 'Zerar tudo (virar lead novo)'; }, 1500); return; }
+      p.hidden = true; close(); show(id, id === 'calculadora' ? { banca: 500, entrada: 5, gale: 10 } : null, true);
+    });
+    b.addEventListener('click', function () { p.hidden = !p.hidden; });
+    document.body.appendChild(p); document.body.appendChild(b);
+    setInterval(function () { var hide = inBroker(); b.hidden = hide; if (hide) p.hidden = true; }, 500);
+  }
+
+  function boot() { document.body.appendChild(modal); lab(); checkReturn(); tick(); setInterval(tick, 15000); }
   if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
-  window.TMLive = { status: status, render: render };
+  window.TMLive = { status: status, render: tick };
+  window.TMPop = { show: show, fire: function (ev, d) { window.dispatchEvent(new CustomEvent('tm:' + ev, { detail: d })); } };
 })();

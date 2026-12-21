@@ -84,7 +84,8 @@
     if(rp>10){a.textContent='Atenção: se este sinal der loss até o último gale, você perde '+rp.toFixed(1).replace('.',',')+'% da banca de uma vez. Considere uma entrada menor.';a.hidden=false;}
     else a.hidden=true;
   }
-  ['banca','pct','gales','mult','pay'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+  function userCalc(){calc();var banca=num($('banca').value),pct=num($('pct').value),m=+$('mult').value;if(banca>0&&pct>0){var e=r2(banca*pct/100);try{window.dispatchEvent(new CustomEvent('tm:calc',{detail:{banca:banca,entrada:e,gale:r2(e*m)}}));}catch(x){}}}
+  ['banca','pct','gales','mult','pay'].forEach(function(id){$(id).addEventListener('input',userCalc);$(id).addEventListener('change',userCalc);});
   $('f').addEventListener('submit',function(e){e.preventDefault();});
   calc();
 })();
