@@ -1,0 +1,64 @@
+:root{
+  --bg:#05181b;--panel:#0a2529;--panel-2:#0e3036;--line:#164a51;--text:#dff6f7;--muted:#86b2b6;
+  --neon:#27e6f2;--win:#2fe39b;--loss:#ff4f6d;--warn:#ffc857;
+  --display:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.5}
+body{background:radial-gradient(900px 460px at 50% -180px,rgba(39,230,242,.14),transparent 70%),var(--bg)}
+a{color:var(--neon)}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 48px;display:flex;flex-direction:column;gap:20px}
+.narrow{max-width:440px}
+.topbar{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand b{font-family:var(--display);font-weight:700;letter-spacing:.3em;color:var(--neon);text-shadow:0 0 12px rgba(39,230,242,.55);font-size:15px}
+.brand small{display:block;font-family:var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-size:11px}
+.spacer{flex:1}
+.user{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+h1{font-family:var(--display);text-transform:uppercase;letter-spacing:.06em;font-size:26px;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;font-size:13px;color:var(--muted);margin:0;font-weight:600}
+.lead{color:var(--muted);margin:0;max-width:60ch}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.hud::before{content:"";position:absolute;inset:-1px;pointer-events:none;border-radius:10px;
+  background:
+   linear-gradient(var(--neon),var(--neon)) top left/16px 2px,linear-gradient(var(--neon),var(--neon)) top left/2px 16px,
+   linear-gradient(var(--neon),var(--neon)) top right/16px 2px,linear-gradient(var(--neon),var(--neon)) top right/2px 16px,
+   linear-gradient(var(--neon),var(--neon)) bottom left/16px 2px,linear-gradient(var(--neon),var(--neon)) bottom left/2px 16px,
+   linear-gradient(var(--neon),var(--neon)) bottom right/16px 2px,linear-gradient(var(--neon),var(--neon)) bottom right/2px 16px;
+  background-repeat:no-repeat}
+.btn{font-family:var(--display);font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);background:var(--panel-2);color:var(--text);padding:12px 16px;border-radius:6px;cursor:pointer;font-size:14px;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn:hover{border-color:var(--neon)}
+.btn.primary{background:var(--neon);color:#03181b;border-color:var(--neon);box-shadow:0 0 18px rgba(39,230,242,.35)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.small{padding:8px 12px;min-height:36px;font-size:12px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-family:var(--display)}
+input,select{width:100%;background:#061b1e;border:1px solid var(--line);color:var(--text);font:inherit;padding:12px;border-radius:6px;min-height:46px}
+.msg{margin:0;font-size:14px;padding:10px 12px;border-radius:6px}
+.msg.err{background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.5);color:#ffb3c1}
+.msg.ok{background:rgba(47,227,155,.1);border:1px solid rgba(47,227,155,.5);color:#b4f7da}
+.msg.warn{background:rgba(255,200,87,.1);border:1px solid rgba(255,200,87,.5);color:#ffe3a3}
+.msg[hidden]{display:none}
+.foot{border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:13px}
+/* máscara TM */
+.tm-mask{display:block;filter:drop-shadow(0 0 10px rgba(39,230,242,.45))}
+.tm-mask.float{animation:mkFloat 3.2s ease-in-out infinite}
+@keyframes mkFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+/* menu */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+a.tile:hover{border-color:var(--neon);transform:translateY(-2px)}
+.tile .ic{width:48px;height:48px;border-radius:12px;background:rgba(39,230,242,.1);border:1px solid rgba(39,230,242,.35);display:flex;align-items:center;justify-content:center;color:var(--neon)}
+.tile h3{margin:0;font-family:var(--display);font-size:19px;letter-spacing:.04em}
+.tile p{margin:0;color:var(--muted);font-size:15px}
+.tile .go{margin-top:auto;font-family:var(--display);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--neon)}
+.tile.soon{opacity:.75}
+.tile.soon .go{color:var(--warn)}
+.badge{align-self:flex-start;font-family:var(--display);font-size:11px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--warn);color:var(--warn);padding:2px 8px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:480px){.user{display:none}}

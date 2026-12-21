@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de gerenciamento · Magic Trader</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.res{display:flex;flex-direction:column;gap:10px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-variant-numeric:tabular-nums}
+.step b{font-family:var(--display);font-size:16px}
+.step .v{font-family:var(--display);font-weight:700;font-size:20px;color:#fff}
+.step .w{font-size:13px;color:var(--win);text-align:right;min-width:110px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--display)}
+.kpi b{font-family:var(--display);font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.kpi.risk b{color:var(--warn)}
+@media (max-width:420px){.step{grid-template-columns:1fr auto}.step .w{grid-column:1/-1;text-align:left}}
+</style>
+</head>
+<body>
+<script>document.documentElement.style.visibility='hidden';</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/auth.js"></script>
+<script>TMAuth.guard('../').then(function(s){if(s)document.documentElement.style.visibility='';});</script>
+<div class="wrap" style="max-width:760px">
+  <header class="topbar">
+    <a class="brand" href="../"><span><b>MAGIC TRADER</b><small>← Menu</small></span></a>
+  </header>
+  <div>
+    <h1>Calculadora de gerenciamento</h1>
+    <p class="lead" style="margin-top:6px">Digite a sua banca e quanto quer usar na entrada. A calculadora mostra o valor de cada gale e quanto você arrisca em um sinal.</p>
+  </div>
+  <section class="card hud">
+    <form class="form" id="f" novalidate>
+      <div class="field"><label for="banca">Banca (R$)</label><input id="banca" type="text" inputmode="decimal" value="500"></div>
+      <div class="field"><label for="pct">Entrada (% da banca)</label><input id="pct" type="text" inputmode="decimal" value="1"></div>
+      <div class="field"><label for="gales">Gales</label><select id="gales"><option value="0">Sem gale</option><option value="1">Até 1 gale</option><option value="2" selected>Até 2 gales</option><option value="3">Até 3 gales</option></select></div>
+      <div class="field"><label for="mult">Gale multiplica</label><select id="mult"><option value="2" selected>2x (dobra)</option><option value="2.2">2,2x</option><option value="2.25">2,25x</option><option value="2.3">2,3x</option><option value="2.5">2,5x</option></select></div>
+      <div class="field"><label for="pay">Pagamento da corretora (%)</label><input id="pay" type="text" inputmode="decimal" value="85"></div>
+    </form>
+  </section>
+  <section class="res" aria-live="polite">
+    <h2>Valores de cada entrada</h2>
+    <div class="steps" id="steps"></div>
+    <div class="kpis">
+      <div class="kpi risk"><span>Risco total no sinal</span><b id="k-risk">—</b></div>
+      <div class="kpi risk"><span>% da banca em risco</span><b id="k-pct">—</b></div>
+      <div class="kpi"><span>Sinais com loss até zerar</span><b id="k-n">—</b></div>
+    </div>
+    <p class="msg warn" id="alert" hidden></p>
+  </section>
+  <p class="foot">O "risco total" é o que você perde se a entrada e todos os gales derem loss. Operar envolve risco de perda: use só um valor que você pode perder.</p>
+</div>
+<script>
+(function(){
+  function $(id){return document.getElementById(id);}
+  function num(s){s=String(s||'').trim();if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var v=parseFloat(s);return isFinite(v)?v:NaN;}
+  function brl(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
+  function r2(v){return Math.round(v*100)/100;}
+  function calc(){
+    var banca=num($('banca').value),pct=num($('pct').value),g=+$('gales').value,m=+$('mult').value,pay=num($('pay').value)/100;
+    if(!(banca>0)||!(pct>0)||!(pay>0)){$('steps').innerHTML='<p class="msg err">Preencha a banca, a % da entrada e o pagamento com números maiores que zero.</p>';['k-risk','k-pct','k-n'].forEach(function(i){$(i).textContent='—';});$('alert').hidden=true;return;}
+    var e=r2(banca*pct/100),vals=[],acc=0,h='';
+    for(var k=0;k<=g;k++){vals.push(r2(e*Math.pow(m,k)));}
+    vals.forEach(function(v,k){
+      var lucro=r2(v*pay-acc);acc=r2(acc+v);
+      h+='<div class="step"><b>'+(k===0?'Entrada':k+'º gale')+'</b><span class="v">'+brl(v)+'</span><span class="w">Win aqui: '+(lucro>=0?'+':'')+brl(lucro)+'</span></div>';
+    });
+    $('steps').innerHTML=h;
+    var risk=acc,rp=risk/banca*100;
+    $('k-risk').textContent=brl(risk);
+    $('k-pct').textContent=rp.toFixed(1).replace('.',',')+'%';
+    $('k-n').textContent=String(Math.floor(banca/risk));
+    var a=$('alert');
+    if(rp>10){a.textContent='Atenção: se este sinal der loss até o último gale, você perde '+rp.toFixed(1).replace('.',',')+'% da banca de uma vez. Considere uma entrada menor.';a.hidden=false;}
+    else a.hidden=true;
+  }
+  ['banca','pct','gales','mult','pay'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+  $('f').addEventListener('submit',function(e){e.preventDefault();});
+  calc();
+})();
+</script>
+</body>
+</html>
