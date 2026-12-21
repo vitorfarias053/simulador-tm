@@ -6,7 +6,7 @@
     '.tm-fab .b{width:58px;height:58px;border-radius:50%;background:#229ED9;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(34,158,217,.6);animation:tmPulse 2.6s ease-out infinite}' +
     '.tm-fab:hover .b{filter:brightness(1.1)}' +
     '.tm-fab:focus-visible{outline:none}.tm-fab:focus-visible .b{outline:3px solid #fff;outline-offset:3px}' +
-    '.tm-fab .t{background:#0a2529;border:1px solid #164a51;color:#dff6f7;font-weight:600;font-size:13px;letter-spacing:.04em;padding:8px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.4);white-space:nowrap;transition:opacity .3s,transform .3s}' +
+    '.tm-fab .t{background:#0a2529;border:1px solid #164a51;color:#dff6f7;font-weight:600;font-size:13px;letter-spacing:.04em;padding:9px 14px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.4);line-height:1.3;max-width:min(230px,calc(100vw - 100px));text-align:right;border-color:#229ED9;transition:opacity .3s,transform .3s}' +
     '.tm-fab .t.hide{opacity:0;transform:translateX(8px);pointer-events:none}' +
     '.tm-fab[hidden]{display:none}' +
     '@keyframes tmPulse{0%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(34,158,217,.55)}70%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 16px rgba(34,158,217,0)}100%{box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 0 rgba(34,158,217,0)}}' +
@@ -16,13 +16,25 @@
   var a = document.createElement('a');
   a.className = 'tm-fab'; a.href = url; a.target = '_blank'; a.rel = 'noopener';
   a.setAttribute('aria-label', 'Falar com o suporte no Telegram');
-  a.innerHTML = '<span class="t" aria-hidden="true">Fale com o suporte</span>' +
+  a.innerHTML = '<span class="t hide" aria-hidden="true"></span>' +
     '<span class="b" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5zM9.6 14.6l-.4 4.1-1.5-4.7L18.4 7.4 9.6 14.6z"/></svg></span>';
   function mount() { document.body.appendChild(a); }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 
-  /* o texto "Fale com o suporte" aparece por alguns segundos e depois fica só o ícone */
-  setTimeout(function () { var t = a.querySelector('.t'); if (t) t.classList.add('hide'); }, 6000);
+  /* a mensagem do balão muda conforme o momento do lead */
+  function moment() {
+    var live = false; try { live = !!(window.TMLive && window.TMLive.status().live); } catch (e) {}
+    var ok = false; try { ok = localStorage.getItem('tm_j_aprovado') === '1'; } catch (e) {}
+    if (live) return { t: '🔴 Sessão ao vivo! Opere com a gente', start: 'quero_operar', msg: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.' };
+    if (ok) return { t: '🚀 Aprovado! Bora pro 1º depósito?', start: 'aprovado', msg: 'Olá! Fui aprovado no simulador e quero fazer meu 1º depósito para operar com vocês.' };
+    return { t: '💬 Quer operar os sinais com a gente?', start: 'area_membros', msg: 'Olá! Vim pela área de membros e quero começar a operar os sinais com vocês.' };
+  }
+  function refresh() { var m = moment(); var t = a.querySelector('.t'); if (t) t.textContent = m.t; a.href = url + '?start=' + m.start; return m; }
+  /* ao tocar, a mensagem pronta fica copiada: no Telegram é só colar e enviar */
+  a.addEventListener('click', function () { var m = refresh(); try { navigator.clipboard.writeText(m.msg).catch(function () {}); } catch (e) {} });
+  /* o balão aparece por 8 segundos e volta a cada 2 minutos */
+  function flash() { refresh(); var t = a.querySelector('.t'); if (!t) return; t.classList.remove('hide'); setTimeout(function () { t.classList.add('hide'); }, 8000); }
+  setTimeout(flash, 1500); setInterval(flash, 120000);
 
   /* durante a operação na corretora de treino o botão some, para não cobrir Comprar/Vender */
   setInterval(function () {
@@ -97,9 +109,9 @@
     '.tm-box .alt{display:block;background:transparent;color:#dff6f7;text-decoration:none;border:1px solid #164a51;border-radius:8px;padding:12px;font:600 15px "Chakra Petch",sans-serif;cursor:pointer;min-height:44px}' +
     '.tm-box .no{background:none;border:0;color:#86b2b6;font:inherit;font-size:14px;cursor:pointer;padding:6px;min-height:40px}' +
     '.tm-box .hint{font-size:13px;color:#86b2b6}' +
-    '.tm-lab{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:61;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;background:#ffc857;color:#2a1d00;border:0;border-radius:999px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;min-height:40px}' +
+    '.tm-lab{position:fixed;left:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));z-index:61;font:600 12px "Chakra Petch",sans-serif;letter-spacing:.06em;background:#ffc857;color:#2a1d00;border:0;border-radius:999px;padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer;min-height:40px}' +
     '.tm-lab[hidden]{display:none}' +
-    '.tm-labp{position:fixed;left:12px;bottom:70px;z-index:81;width:min(92vw,320px);background:#0a2529;border:1px solid #ffc857;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:"IBM Plex Sans",sans-serif}' +
+    '.tm-labp{position:fixed;left:12px;bottom:144px;z-index:81;width:min(92vw,320px);background:#0a2529;border:1px solid #ffc857;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:"IBM Plex Sans",sans-serif}' +
     '.tm-labp[hidden]{display:none}.tm-labp h4{margin:0 0 4px;font:700 12px "Chakra Petch",sans-serif;letter-spacing:.12em;color:#ffc857;text-transform:uppercase}' +
     '.tm-labp button{text-align:left;background:#0e3036;border:1px solid #164a51;color:#dff6f7;border-radius:8px;padding:10px 12px;font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;min-height:40px}' +
     '.tm-labp button.rst{border-color:#ffc857;color:#ffe3a3}.tm-labp p{margin:2px 0 0;font-size:12px;color:#86b2b6}' +
