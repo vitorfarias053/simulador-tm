@@ -6,7 +6,7 @@ window.TM_CONFIG = {
   SUPABASE_URL: '',
   SUPABASE_ANON_KEY: '',
   SUPORTE_URL: 'https://t.me/SuporteTraderMagicoOficial_bot',
-  /* sessões ao vivo (horário de Brasília) e duração de cada uma em minutos */
+  /* sessões ao vivo (horário de Brasília). SESSAO_MIN = por quanto tempo depois do início o site mostra AO VIVO (não aparece para o lead) */
   SESSOES: ['08:30', '16:30', '23:30'],
   SESSAO_MIN: 120,
   /* mensagem que fica copiada quando o lead toca em "Quero operar com vocês" */

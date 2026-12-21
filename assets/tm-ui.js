@@ -99,7 +99,7 @@
   function fillModal(s) {
     modal.innerHTML = '<div class="tm-box"><span class="tag"><span class="tm-dot"></span>AO VIVO AGORA</span>' +
       '<h2 id="tm-live-t">Estamos nas sessões!</h2>' +
-      '<p>Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.start) + '</b> (até as ' + esc(s.end) + '). Deseja operar com a gente?</p>' +
+      '<p>Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.start) + '</b>. Deseja operar com a gente?</p>' +
       '<a class="go" id="tm-live-go" href="' + esc(LINK) + '" target="_blank" rel="noopener">Quero operar com vocês</a>' +
       '<p class="hint">A mensagem já vai copiada: no Telegram, é só colar e enviar.</p>' +
       '<button class="no" id="tm-live-no" type="button">Agora não</button></div>';
@@ -120,7 +120,7 @@
     if (slot) {
       slot.className = 'tm-live ' + (s.live ? 'on' : 'off');
       slot.innerHTML = s.live
-        ? '<span class="tm-dot"></span><span><b>AO VIVO</b> · sessão das ' + s.start + ' acontecendo agora (até ' + s.end + ')</span><a href="' + esc(LINK) + '" target="_blank" rel="noopener" class="tm-live-cta">Operar agora</a>'
+        ? '<span class="tm-dot"></span><span><b>AO VIVO</b> · sessão das ' + s.start + ' acontecendo agora</span><a href="' + esc(LINK) + '" target="_blank" rel="noopener" class="tm-live-cta">Operar agora</a>'
         : '<span class="tm-dot"></span><span>Próxima sessão às <b>' + s.next + '</b> · em ' + fmtUntil(s.until) + '</span>';
       var cta = slot.querySelector('.tm-live-cta'); if (cta) cta.addEventListener('click', copyMsg);
     }
