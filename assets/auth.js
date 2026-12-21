@@ -12,8 +12,8 @@ window.TM_CONFIG = {
   /* mensagem que fica copiada quando o lead toca em "Quero operar com vocês" */
   MSG_OPERAR: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.',
   START_OPERAR: 'quero_operar',
-  /* link de cadastro (afiliado) usado nos pop-ups de depósito */
-  CADASTRO_URL: 'https://quotex.com/sign-up?lid=223661',
+  /* link de depósito da corretora (os leads já têm conta) usado nos pop-ups */
+  DEPOSITO_URL: 'https://quotex.com/pt/trade?step=1',
   /* intervalo mínimo entre dois pop-ups, em minutos */
   POPUP_INTERVALO_MIN: 10
 };

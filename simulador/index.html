@@ -500,7 +500,7 @@ footer{border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font
 'use strict';
 /* ===== Configuração geral ===== */
 var BRAND='MAGIC TRADER';
-var CADASTRO_URL='https://quotex.com/sign-up?lid=223661';   // link de cadastro: aparece para nota 8 ou mais
+var CADASTRO_URL='https://quotex.com/pt/trade?step=1';   // link de depósito (os leads já têm conta): aparece para nota 8 ou mais
 var SUPORTE_URL='https://t.me/SuporteTraderMagicoOficial_bot'; // chat do suporte (bot do Telegram)
 var PAYOUT=0.92;        // retorno da corretora de treino
 var BALANCE0=1000;      // saldo demo inicial
@@ -1109,7 +1109,7 @@ function certHTML(R,c,trades){
 function realHTML(){
   var link=CADASTRO_URL?'<p class="real-link">Você já está dominando as operações, agora chegou a hora de ir para a conta real. 👉 <a href="'+esc(CADASTRO_URL)+'" target="_blank" rel="noopener">Clique aqui e faça seu 1º depósito</a></p>':'';
   return '<div class="hud card cta real"><h2 style="margin:0;color:var(--win)">Pronto para a conta real</h2>'+
-    '<p>Você já domina a execução dos sinais. O próximo passo é criar sua conta na corretora, fazer seu primeiro depósito e operar os sinais com a gente na conta real.</p>'+link+
+    '<p>Você já domina a execução dos sinais. O próximo passo é fazer seu primeiro depósito e operar os sinais com a gente na conta real.</p>'+link+
     '<p class="risk">Operar na conta real envolve risco de perda. Comece com um valor que você pode perder. A nota do treino mede sua execução, não garante resultado.</p></div>';
 }
 var confettiRun=0;

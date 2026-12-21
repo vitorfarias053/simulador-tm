@@ -36,7 +36,7 @@
   var C = window.TM_CONFIG || {};
   var SES = C.SESSOES || ['08:30', '16:30', '23:30'], DUR = C.SESSAO_MIN || 120;
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
-  var CAD = C.CADASTRO_URL || 'https://quotex.com/sign-up?lid=223661';
+  var DEP = C.DEPOSITO_URL || 'https://quotex.com/pt/trade?step=1';
   var GAP = (C.POPUP_INTERVALO_MIN || 10) * 60000;
   var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
   function supLink(start) { return SUP + (start ? '?start=' + encodeURIComponent(start) : ''); }
@@ -122,15 +122,15 @@
   /* cada pop-up: id, quanto tempo esperar para repetir (min), e o conteúdo */
   var POPS = {
     ao_vivo: { again: 0, build: function () { var s = status(); return { cls: 'live', top: '<span class="tag"><span class="tm-dot"></span>AO VIVO AGORA</span>', title: 'Estamos nas sessões!', text: 'Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.live ? s.start : s.next) + '</b>. Deseja operar com a gente?', go: { label: 'Quero operar com vocês', href: supLink('quero_operar'), tg: true, msg: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.' }, hint: 'A mensagem já vai copiada: no Telegram, é só colar e enviar.' }; } },
-    aprovado: { again: 720, build: function () { return { cls: 'gold', ic: '🏆', title: 'Você está pronto para a conta real', text: 'Você foi aprovado no treino. Agora é criar sua conta na corretora, fazer seu 1º depósito e operar os sinais com a gente. ' + sessionLine(), go: { label: 'Criar conta e fazer meu 1º depósito', href: CAD }, alt: { label: 'Falar com o suporte antes', href: supLink('aprovado'), msg: 'Olá! Fui aprovado no simulador e quero começar na conta real.' }, hint: 'Comece com um valor que você pode perder.' }; } },
+    aprovado: { again: 720, build: function () { return { cls: 'gold', ic: '🏆', title: 'Você está pronto para a conta real', text: 'Você foi aprovado no treino. Agora é fazer seu 1º depósito e operar os sinais com a gente. ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP }, alt: { label: 'Falar com o suporte antes', href: supLink('aprovado'), msg: 'Olá! Fui aprovado no simulador e quero começar na conta real.' }, hint: 'Comece com um valor que você pode perder.' }; } },
     nota_baixa: { again: 180, build: function () { return { ic: '💪', title: 'Quer ajuda para chegar no 10?', text: 'O suporte te mostra em poucos minutos o que ajustar na sua entrada. Depois é só treinar de novo.', go: { label: 'Falar com o suporte', href: supLink('ajuda_treino'), tg: true, msg: 'Olá! Fiz o treino no simulador e quero ajuda para melhorar minha nota.' }, hint: 'A mensagem já vai copiada: é só colar e enviar.', no: 'Vou treinar de novo' }; } },
-    calculadora: { again: 720, build: function (d) { d = d || {}; return { cls: 'green', ic: '📊', title: 'Sua estratégia está pronta', text: (d.banca ? 'Com banca de <b>' + brl(d.banca) + '</b>: entrada de <b>' + brl(d.entrada) + '</b> e 1º gale de <b>' + brl(d.gale) + '</b>. ' : '') + 'Quer colocar em prática com os sinais do grupo? ' + sessionLine(), go: { label: 'Abrir minha conta e depositar', href: CAD }, alt: { label: 'Tirar dúvida com o suporte', href: supLink('calculadora'), msg: 'Olá! Montei meu gerenciamento na calculadora e quero começar.' }, hint: 'Comece com um valor que você pode perder.' }; } },
+    calculadora: { again: 720, build: function (d) { d = d || {}; return { cls: 'green', ic: '📊', title: 'Sua estratégia está pronta', text: (d.banca ? 'Com banca de <b>' + brl(d.banca) + '</b>: entrada de <b>' + brl(d.entrada) + '</b> e 1º gale de <b>' + brl(d.gale) + '</b>. ' : '') + 'Quer colocar em prática com os sinais do grupo? ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP }, alt: { label: 'Tirar dúvida com o suporte', href: supLink('calculadora'), msg: 'Olá! Montei meu gerenciamento na calculadora e quero começar.' }, hint: 'Comece com um valor que você pode perder.' }; } },
     voltou: { again: 360, build: function () {
       var step;
       if (!J.get('treinou')) step = { t: 'Faça o treino no simulador: leva uns 10 minutos e você sai sabendo executar o sinal.', go: { label: 'Fazer o treino agora', href: BASE + 'simulador/' } };
       else if (!J.get('aprovado')) step = { t: 'Você já treinou. Tente de novo e conquiste seu certificado de aprovado.', go: { label: 'Treinar de novo', href: BASE + 'simulador/' } };
       else if (!J.get('calc')) step = { t: 'Você já foi aprovado! Agora monte seu gerenciamento na calculadora.', go: { label: 'Abrir a calculadora', href: BASE + 'calculadora/' } };
-      else step = { t: 'Você já está pronto para a conta real. ' + sessionLine(), go: { label: 'Criar conta e fazer meu 1º depósito', href: CAD } };
+      else step = { t: 'Você já está pronto para a conta real. ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP } };
       return { ic: '👋', title: 'Que bom te ver de novo!', text: step.t, go: step.go, no: 'Agora não' }; } },
     aula_fim: { again: 30, build: function () { var s = status(); return { ic: '🎓', title: 'Aula concluída!', text: 'Que tal colocar em prática? ' + sessionLine(), go: s.live ? { label: 'Quero operar com vocês', href: supLink('quero_operar'), tg: true, msg: 'Olá! Terminei uma aula e quero operar com vocês.' } : { label: 'Treinar no simulador', href: BASE + 'simulador/' }, no: 'Próxima aula' }; } }
   };
