@@ -53,6 +53,7 @@
       <button class="btn small ghost" id="btn-out" type="button">Sair</button>
     </header>
     <p class="msg warn" id="test-note2" hidden>Modo teste: o login ainda não está ligado.</p>
+    <div id="tm-live" role="status"></div>
     <div class="hello">
       <div>
         <h1>Bem-vindo à área de membros</h1>
@@ -99,7 +100,7 @@
   $('a-sup').href=C.SUPORTE_URL;$('a-sup2').href=C.SUPORTE_URL;
   if(A.isTestMode()){$('test-note').hidden=false;$('test-note2').hidden=false;}
   function show(v){$('v-login').hidden=v!=='login';$('v-menu').hidden=v!=='menu';window.scrollTo(0,0);}
-  async function boot(){var s=await A.session();if(s){$('u-email').textContent=s.email;show('menu');}else show('login');}
+  async function boot(){var s=await A.session();if(s){$('u-email').textContent=s.email;show('menu');if(window.TMLive)TMLive.render();}else show('login');}
   $('f-login').addEventListener('submit',async function(e){
     e.preventDefault();$('login-err').hidden=true;$('login-ok').hidden=true;
     var em=$('in-email').value.trim(),pw=$('in-pass').value;

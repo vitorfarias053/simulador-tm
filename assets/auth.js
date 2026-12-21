@@ -5,7 +5,13 @@
 window.TM_CONFIG = {
   SUPABASE_URL: '',
   SUPABASE_ANON_KEY: '',
-  SUPORTE_URL: 'https://t.me/SuporteTraderMagicoOficial_bot'
+  SUPORTE_URL: 'https://t.me/SuporteTraderMagicoOficial_bot',
+  /* sessões ao vivo (horário de Brasília) e duração de cada uma em minutos */
+  SESSOES: ['08:30', '16:30', '23:30'],
+  SESSAO_MIN: 120,
+  /* mensagem que fica copiada quando o lead toca em "Quero operar com vocês" */
+  MSG_OPERAR: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.',
+  START_OPERAR: 'quero_operar'
 };
 
 (function () {
