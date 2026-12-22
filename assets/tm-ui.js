@@ -219,12 +219,13 @@
     if (!(window.TMAuth && TMAuth.isTestMode())) return;
     var b = document.createElement('button'); b.className = 'tm-lab'; b.type = 'button'; b.textContent = '🧪 Testar pop-ups';
     var p = document.createElement('div'); p.className = 'tm-labp'; p.hidden = true;
-    var items = [['ao_vivo', 'Sessão ao vivo começou'], ['aprovado', 'Aprovado no simulador (nota 8+)'], ['nota_baixa', 'Nota baixa no simulador'], ['calculadora', 'Calculou o gerenciamento'], ['voltou', 'Voltou ao site'], ['aula_fim', 'Terminou uma aula']];
-    p.innerHTML = '<h4>Teste de pop-ups</h4>' + items.map(function (it) { return '<button type="button" data-p="' + it[0] + '">' + it[1] + '</button>'; }).join('') +
+    var items = [['ao_vivo', 'Sessão ao vivo começou'], ['aprovado', 'Aprovado no simulador (nota 8+)'], ['nota_baixa', 'Nota baixa no simulador'], ['calculadora', 'Calculou o gerenciamento'], ['voltou', 'Voltou ao site'], ['aula_fim', 'Terminou uma aula'], ['nivel', 'Subiu de nível']];
+    p.innerHTML = '<h4>Teste de pop-ups e nível</h4>' + items.map(function (it) { return '<button type="button" data-p="' + it[0] + '">' + it[1] + '</button>'; }).join('') +
       '<button type="button" class="rst" data-p="reset">Zerar tudo (virar lead novo)</button><p>Aparece só no modo teste. Os leads não veem este painel.</p>';
     p.addEventListener('click', function (e) {
       var t = e.target.closest('button[data-p]'); if (!t) return; var id = t.getAttribute('data-p');
-      if (id === 'reset') { Object.keys(localStorage).forEach(function (k) { if (/^tm_(pop_|j_|live_seen|last_visit)/.test(k)) stSet(k, null); }); t.textContent = 'Pronto! Contadores zerados'; setTimeout(function () { t.textContent = 'Zerar tudo (virar lead novo)'; }, 1500); return; }
+      if (id === 'reset') { Object.keys(localStorage).forEach(function (k) { if (/^tm_(pop_|j_|live_seen|last_visit|lv)/.test(k)) stSet(k, null); }); t.textContent = 'Pronto! Recarregando…'; setTimeout(function () { location.reload(); }, 600); return; }
+      if (id === 'nivel') { p.hidden = true; if (window.TMLevel) TMLevel.demo(); return; }
       p.hidden = true; close(); show(id, id === 'calculadora' ? { banca: 500, entrada: 5, gale: 10 } : null, true);
     });
     b.addEventListener('click', function () { p.hidden = !p.hidden; });
@@ -263,6 +264,7 @@
     '.tm-drw .off{opacity:.6;cursor:default}.tm-drw .off:hover{background:none;border-color:transparent}' +
     '.tm-drw .sp{flex:1}.tm-drw .tg{background:#229ED9;color:#fff;justify-content:center;font-weight:600}.tm-drw .tg:hover{background:#229ED9;filter:brightness(1.1)}' +
     '.tm-drw .out{color:#86b2b6;justify-content:center;border-color:#164a51}' +
+    '@media (max-width:400px){.tm-mbtn{padding:8px 12px}.tm-mbtn .l{display:none}}' +
     '@keyframes tmDrw{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}' +
     '@media (prefers-reduced-motion:reduce){.tm-drw nav{animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -290,7 +292,7 @@
 
   var btn = document.createElement('button');
   btn.className = 'tm-mbtn'; btn.type = 'button'; btn.setAttribute('aria-label', 'Abrir menu');
-  btn.innerHTML = '<i aria-hidden="true"></i>Menu';
+  btn.innerHTML = '<i aria-hidden="true"></i><span class="l">Menu</span>';
   btn.addEventListener('click', open);
 
   function mount() {
@@ -299,10 +301,171 @@
     var header = menuView ? menuView.querySelector('header') : document.querySelector('header.topbar, header.brandbar');
     if (!header) return;
     var out = header.querySelector('#btn-out');
-    if (out) { out.hidden = true; header.insertBefore(btn, out); } else header.appendChild(btn);
-    var back = header.querySelector('a.sub'); if (back) back.hidden = true;
+    if (out) { out.style.setProperty('display', 'none', 'important'); header.insertBefore(btn, out); } else header.appendChild(btn);
+    var back = header.querySelector('a.sub'); if (back) back.style.setProperty('display', 'none', 'important');
     /* durante a operação na corretora de treino o menu some, para o lead não sair no meio */
     setInterval(function () { var br = document.getElementById('v-broker'); btn.hidden = !!(br && !br.hidden); if (btn.hidden) close(); }, 500);
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+})();
+
+/* ===== Sistema de nível: o lead ganha XP com as missões da área de membros ===== */
+(function () {
+  var C = window.TM_CONFIG || {};
+  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
+  /* níveis: XP mínimo para chegar em cada um */
+  var LEVELS = [
+    { n: 1, name: 'Iniciante', xp: 0, ic: '🌱' },
+    { n: 2, name: 'Aprendiz', xp: 30, ic: '📘' },
+    { n: 3, name: 'Operador', xp: 80, ic: '📈' },
+    { n: 4, name: 'Trader', xp: 130, ic: '🎯' },
+    { n: 5, name: 'Trader Mágico', xp: 190, ic: '🏆' }
+  ];
+  /* missões: cada uma vale XP uma única vez */
+  var MISSIONS = [
+    { id: 'acesso', xp: 10, t: 'Entrar na área de membros', go: '' },
+    { id: 'treino', xp: 20, t: 'Fazer o 1º treino no simulador', go: 'simulador/' },
+    { id: 'aprovado', xp: 30, t: 'Ser aprovado no simulador (nota 8 ou mais)', go: 'simulador/' },
+    { id: 'calc', xp: 20, t: 'Montar seu gerenciamento na calculadora', go: 'calculadora/' },
+    { id: 'treino3', xp: 15, t: 'Treinar 3 vezes no simulador', go: 'simulador/' },
+    { id: 'dias3', xp: 15, t: 'Entrar em 3 dias diferentes', go: '' },
+    { id: 'nota10', xp: 20, t: 'Tirar nota 10 no simulador', go: 'simulador/' },
+    { id: 'suporte', xp: 20, t: 'Chamar o suporte para operar com a gente', go: 'tg' },
+    { id: 'dias7', xp: 25, t: 'Entrar em 7 dias diferentes', go: '' }
+  ];
+  var KEY = 'tm_lv';
+  function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || '{}'); d.done = d.done || {}; d.days = d.days || []; d.treinos = d.treinos || 0; return d; } catch (e) { return { done: {}, days: [], treinos: 0 }; } }
+  function save(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
+  function xpOf(d) { var x = 0; MISSIONS.forEach(function (m) { if (d.done[m.id]) x += m.xp; }); return x; }
+  function levelOf(x) { var L = LEVELS[0]; LEVELS.forEach(function (l) { if (x >= l.xp) L = l; }); return L; }
+  function nextOf(L) { return LEVELS[L.n] || null; }
+  function today() { return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10); }
+  function logged() { var l = document.getElementById('v-login'); return !(l && !l.hidden); }
+
+  /* ---------- estilos ---------- */
+  var css = '' +
+    '.tm-lv{background:linear-gradient(135deg,#0b2e33,#0a2529);border:1px solid #1f6b74;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-family:"IBM Plex Sans","Segoe UI",sans-serif;color:#dff6f7}' +
+    '.tm-lv .top{display:flex;align-items:center;gap:12px}' +
+    '.tm-lv .bd{width:52px;height:52px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#071c1f;border:2px solid #27e6f2;box-shadow:0 0 16px rgba(39,230,242,.35)}' +
+    '.tm-lv .nm{flex:1;min-width:0}.tm-lv .nm small{display:block;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.16em;color:#86b2b6;text-transform:uppercase}' +
+    '.tm-lv .nm b{display:block;font:700 20px "Chakra Petch",sans-serif;color:#fff;letter-spacing:.02em}' +
+    '.tm-lv .xp{font:700 13px "Chakra Petch",sans-serif;color:#27e6f2;white-space:nowrap}' +
+    '.tm-lv .bar{height:10px;border-radius:999px;background:#071c1f;border:1px solid #164a51;overflow:hidden}' +
+    '.tm-lv .bar i{display:block;height:100%;background:linear-gradient(90deg,#27e6f2,#2fe39b);border-radius:999px;transition:width .6s ease}' +
+    '.tm-lv .tip{margin:0;font-size:13px;color:#86b2b6}.tm-lv .tip b{color:#dff6f7}' +
+    '.tm-lv .steps{display:flex;gap:4px}.tm-lv .steps span{flex:1;height:4px;border-radius:2px;background:#164a51}.tm-lv .steps span.on{background:#27e6f2}' +
+    '.tm-lv details{border-top:1px solid #164a51;padding-top:8px}' +
+    '.tm-lv summary{cursor:pointer;font:600 13px "Chakra Petch",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#27e6f2;min-height:32px;display:flex;align-items:center}' +
+    '.tm-lv ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}' +
+    '.tm-lv li a,.tm-lv li span.r{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;background:#071c1f;border:1px solid #164a51;color:#dff6f7;text-decoration:none;font-size:14px;min-height:40px}' +
+    '.tm-lv li a:hover{border-color:#27e6f2}' +
+    '.tm-lv li .ck{width:20px;height:20px;flex:none;border-radius:50%;border:2px solid #4b6b70;display:flex;align-items:center;justify-content:center;font-size:12px}' +
+    '.tm-lv li.ok .ck{background:#2fe39b;border-color:#2fe39b;color:#03181b}.tm-lv li.ok span.r{color:#86b2b6;text-decoration:line-through}' +
+    '.tm-lv li em{margin-left:auto;font-style:normal;font:700 12px "Chakra Petch",sans-serif;color:#ffc857;white-space:nowrap}' +
+    '.tm-lvd{display:flex;align-items:center;gap:10px;background:#0a2529;border:1px solid #164a51;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:#dff6f7;text-decoration:none;font-family:"IBM Plex Sans",sans-serif}' +
+    '.tm-lvd .i{font-size:22px}.tm-lvd small{display:block;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.14em;color:#86b2b6;text-transform:uppercase}.tm-lvd b{font:700 15px "Chakra Petch",sans-serif}' +
+    '.tm-lvd .bar{flex:1;height:6px;border-radius:999px;background:#071c1f;overflow:hidden;min-width:50px}.tm-lvd .bar i{display:block;height:100%;background:#27e6f2}' +
+    '.tm-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;width:min(92vw,380px);background:#0a2529;border:1px solid #ffc857;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 30px rgba(255,200,87,.25);font-family:"IBM Plex Sans",sans-serif;color:#dff6f7;animation:tmTo .45s cubic-bezier(.2,1.4,.4,1)}' +
+    '.tm-toast[hidden]{display:none}.tm-toast .i{font-size:34px}.tm-toast small{display:block;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.16em;color:#ffc857;text-transform:uppercase}' +
+    '.tm-toast.xp b{font-size:15px;line-height:1.3}.tm-toast b{display:block;font:700 18px "Chakra Petch",sans-serif;color:#fff}.tm-toast p{margin:2px 0 0;font-size:13px;color:#c3e3e6}' +
+    '.tm-toast.xp{border-color:#27e6f2;box-shadow:0 12px 34px rgba(0,0,0,.55)}.tm-toast.xp small{color:#27e6f2}' +
+    '@keyframes tmTo{from{opacity:0;transform:translate(-50%,-16px) scale(.95)}to{opacity:1;transform:translate(-50%,0)}}' +
+    '@media (prefers-reduced-motion:reduce){.tm-toast{animation:none}.tm-lv .bar i{transition:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- aviso de XP / subiu de nível ---------- */
+  var toast = document.createElement('div'); toast.className = 'tm-toast'; toast.hidden = true; toast.setAttribute('role', 'status');
+  var tq = [], tBusy = false;
+  function inBroker() { var b = document.getElementById('v-broker'); return !!(b && !b.hidden); }
+  function pushToast(kind, ic, small, big, p) { tq.push({ kind: kind, ic: ic, small: small, big: big, p: p }); runToast(); }
+  function runToast() {
+    if (tBusy || !tq.length) return;
+    if (inBroker() || !document.body.contains(toast)) { setTimeout(runToast, 1500); return; }
+    var t = tq.shift(); tBusy = true;
+    toast.className = 'tm-toast' + (t.kind === 'xp' ? ' xp' : '');
+    toast.innerHTML = '<span class="i" aria-hidden="true">' + t.ic + '</span><span><small>' + t.small + '</small><b>' + t.big + '</b>' + (t.p ? '<p>' + t.p + '</p>' : '') + '</span>';
+    toast.hidden = false;
+    setTimeout(function () { toast.hidden = true; tBusy = false; setTimeout(runToast, 300); }, t.kind === 'xp' ? 3200 : 5500);
+  }
+
+  /* ---------- registrar missão ---------- */
+  function complete(ids) {
+    var d = load(), before = xpOf(d), gained = [];
+    ids.forEach(function (id) { if (!d.done[id] && MISSIONS.some(function (m) { return m.id === id; })) { d.done[id] = Date.now(); gained.push(id); } });
+    if (!gained.length) return;
+    save(d);
+    var after = xpOf(d), L0 = levelOf(before), L1 = levelOf(after);
+    var ms = gained.map(function (id) { return MISSIONS.filter(function (x) { return x.id === id; })[0]; });
+    if (ms.length === 1) pushToast('xp', '✨', 'Missão concluída · +' + ms[0].xp + ' XP', ms[0].t, '');
+    else pushToast('xp', '✨', ms.length + ' missões concluídas · +' + (after - before) + ' XP', ms.map(function (m) { return m.t; }).join(' · '), '');
+    if (L1.n > L0.n) {
+      var nx = nextOf(L1);
+      pushToast('lv', L1.ic, 'Você subiu de nível!', 'Nível ' + L1.n + ' · ' + L1.name, nx ? 'Faltam ' + (nx.xp - after) + ' XP para ' + nx.name + '.' : 'Você chegou ao nível máximo. Agora é operar com a gente!');
+    }
+    render();
+  }
+
+  /* ---------- telas ---------- */
+  function goHref(m) { return m.go === 'tg' ? SUP + '?start=area_membros' : BASE + m.go; }
+  function render() {
+    var d = load(), x = xpOf(d), L = levelOf(x), N = nextOf(L);
+    var pct = N ? Math.round((x - L.xp) / (N.xp - L.xp) * 100) : 100;
+    var slot = document.getElementById('tm-level');
+    if (slot) {
+      var pend = MISSIONS.filter(function (m) { return !d.done[m.id]; });
+      var nextM = pend[0];
+      slot.innerHTML = '<div class="tm-lv">' +
+        '<div class="top"><span class="bd" aria-hidden="true">' + L.ic + '</span><span class="nm"><small>Seu nível · ' + L.n + ' de ' + LEVELS.length + '</small><b>' + L.name + '</b></span><span class="xp">' + x + ' XP</span></div>' +
+        '<div class="steps" aria-hidden="true">' + LEVELS.map(function (l) { return '<span class="' + (l.n <= L.n ? 'on' : '') + '"></span>'; }).join('') + '</div>' +
+        (N ? '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="Progresso até ' + N.name + '"><i style="width:' + pct + '%"></i></div>' +
+             '<p class="tip">Faltam <b>' + (N.xp - x) + ' XP</b> para <b>' + N.name + '</b>.' + (nextM ? ' Próxima missão: <b>' + nextM.t.toLowerCase() + '</b> (+' + nextM.xp + ' XP).' : '') + '</p>'
+           : '<p class="tip">🏆 Você completou todas as missões. Agora é operar os sinais com a gente na conta real!</p>') +
+        '<details' + (x < 30 ? ' open' : '') + '><summary>Missões (' + (MISSIONS.length - pend.length) + '/' + MISSIONS.length + ')</summary><ul>' +
+        MISSIONS.map(function (m) {
+          var ok = !!d.done[m.id], inner = '<span class="ck" aria-hidden="true">' + (ok ? '✓' : '') + '</span>' + m.t + '<em>+' + m.xp + ' XP</em>';
+          if (ok || !m.go) return '<li class="' + (ok ? 'ok' : '') + '"><span class="r">' + inner + (ok ? '<span class="sr" style="position:absolute;left:-9999px">concluída</span>' : '') + '</span></li>';
+          return '<li><a href="' + goHref(m) + '"' + (m.go === 'tg' ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a></li>';
+        }).join('') + '</ul></details></div>';
+    }
+    var nav = document.querySelector('.tm-drw nav');
+    if (nav) {
+      var box = nav.querySelector('.tm-lvd');
+      if (!box) { box = document.createElement('a'); box.className = 'tm-lvd'; box.href = BASE; nav.insertBefore(box, nav.children[1] || null); }
+      box.innerHTML = '<span class="i" aria-hidden="true">' + L.ic + '</span><span><small>Nível ' + L.n + '</small><b>' + L.name + '</b></span><span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span>';
+    }
+  }
+
+  /* ---------- gatilhos ---------- */
+  window.addEventListener('tm:resultado', function (e) {
+    var sc = e.detail && e.detail.score, d = load(); d.treinos = (d.treinos || 0) + 1; save(d);
+    var ids = ['treino']; if (d.treinos >= 3) ids.push('treino3'); if (sc >= 8) ids.push('aprovado'); if (sc >= 10) ids.push('nota10');
+    setTimeout(function () { complete(ids); }, 2500);
+  });
+  window.addEventListener('tm:calc', function () { clearTimeout(window.__tmLvCalc); window.__tmLvCalc = setTimeout(function () { complete(['calc']); }, 4000); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://t.me/"]');
+    if (a) setTimeout(function () { complete(['suporte']); }, 400);
+  }, true);
+  function visit() {
+    if (!logged()) return;
+    var d = load(), t = today();
+    if (d.days.indexOf(t) < 0) { d.days.push(t); if (d.days.length > 30) d.days = d.days.slice(-30); save(d); }
+    var ids = ['acesso']; if (d.days.length >= 3) ids.push('dias3'); if (d.days.length >= 7) ids.push('dias7');
+    complete(ids);
+  }
+
+  function boot() {
+    document.body.appendChild(toast);
+    render();
+    setTimeout(visit, 800);
+    /* no menu, o login pode acontecer depois que a página abriu */
+    setInterval(function () { if (logged()) { if (!load().done.acesso) visit(); } }, 2000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+
+  window.TMLevel = {
+    complete: complete, render: render, levels: LEVELS, missions: MISSIONS,
+    demo: function () { var d = load(), L = levelOf(xpOf(d)), N = nextOf(L) || L; pushToast('lv', N.ic, 'Você subiu de nível!', 'Nível ' + N.n + ' · ' + N.name, 'Exemplo do aviso que o lead vê ao subir de nível.'); }
+  };
 })();
