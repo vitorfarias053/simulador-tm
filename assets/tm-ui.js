@@ -237,3 +237,72 @@
   window.TMLive = { status: status, render: tick };
   window.TMPop = { show: show, fire: function (ev, d) { window.dispatchEvent(new CustomEvent('tm:' + ev, { detail: d })); } };
 })();
+
+/* ===== Menu de navegação (☰) em todas as páginas da área de membros ===== */
+(function () {
+  var C = window.TM_CONFIG || {};
+  var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
+  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  var path = location.pathname;
+  var here = /\/simulador\/?/.test(path) ? 'sim' : /\/calculadora\/?/.test(path) ? 'calc' : 'home';
+  var css = '' +
+    '.tm-mbtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#0a2529;border:1px solid #164a51;color:#dff6f7;border-radius:8px;padding:8px 12px;min-height:40px;font:600 13px "Chakra Petch","Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}' +
+    '.tm-mbtn:hover{border-color:#27e6f2}.tm-mbtn[hidden]{display:none}' +
+    '.tm-mbtn i{display:block;width:16px;height:2px;background:#27e6f2;box-shadow:0 5px 0 #27e6f2,0 -5px 0 #27e6f2;margin:5px 0}' +
+    '.tm-drw{position:fixed;inset:0;z-index:90;background:rgba(2,10,12,.7);display:flex;justify-content:flex-end}' +
+    '.tm-drw[hidden]{display:none}' +
+    '.tm-drw nav{width:min(84vw,320px);height:100%;background:#071c1f;border-left:1px solid #164a51;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;overflow-y:auto;animation:tmDrw .25s ease-out;font-family:"IBM Plex Sans","Segoe UI",sans-serif}' +
+    '.tm-drw .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}' +
+    '.tm-drw .hd b{font:700 14px "Chakra Petch",sans-serif;letter-spacing:.3em;color:#27e6f2;text-shadow:0 0 12px rgba(39,230,242,.5)}' +
+    '.tm-drw .x{background:none;border:1px solid #164a51;color:#dff6f7;border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}' +
+    '.tm-drw a,.tm-drw .it{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:10px;color:#dff6f7;text-decoration:none;font-size:16px;border:1px solid transparent;background:none;width:100%;text-align:left;font-family:inherit;cursor:pointer;min-height:48px}' +
+    '.tm-drw a:hover,.tm-drw .it:hover{background:#0a2529;border-color:#164a51}' +
+    '.tm-drw a.on{background:rgba(39,230,242,.1);border-color:#27e6f2;color:#fff}' +
+    '.tm-drw .ic{width:24px;text-align:center;font-size:18px}' +
+    '.tm-drw .soon{margin-left:auto;white-space:nowrap;flex:none;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#ffc857;border:1px solid #6b5520;border-radius:999px;padding:3px 8px}' +
+    '.tm-drw .off{opacity:.6;cursor:default}.tm-drw .off:hover{background:none;border-color:transparent}' +
+    '.tm-drw .sp{flex:1}.tm-drw .tg{background:#229ED9;color:#fff;justify-content:center;font-weight:600}.tm-drw .tg:hover{background:#229ED9;filter:brightness(1.1)}' +
+    '.tm-drw .out{color:#86b2b6;justify-content:center;border-color:#164a51}' +
+    '@keyframes tmDrw{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}' +
+    '@media (prefers-reduced-motion:reduce){.tm-drw nav{animation:none}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var drw = document.createElement('div'); drw.className = 'tm-drw'; drw.hidden = true;
+  drw.innerHTML = '<nav aria-label="Menu da área de membros">' +
+    '<div class="hd"><b>MAGIC TRADER</b><button class="x" type="button" aria-label="Fechar menu">×</button></div>' +
+    '<a href="' + BASE + '" class="' + (here === 'home' ? 'on' : '') + '"><span class="ic" aria-hidden="true">🏠</span>Início</a>' +
+    '<a href="' + BASE + 'simulador/" class="' + (here === 'sim' ? 'on' : '') + '"><span class="ic" aria-hidden="true">📈</span>Simulador de sinais</a>' +
+    '<a href="' + BASE + 'calculadora/" class="' + (here === 'calc' ? 'on' : '') + '"><span class="ic" aria-hidden="true">🧮</span>Calculadora de gerenciamento</a>' +
+    '<div class="it off" aria-disabled="true"><span class="ic" aria-hidden="true">🎓</span>Aulas de mentoria<span class="soon">EM BREVE</span></div>' +
+    '<div class="sp"></div>' +
+    '<a class="tg" href="' + SUP + '?start=area_membros" target="_blank" rel="noopener">Falar com o suporte</a>' +
+    '<button class="it out" type="button" id="tm-out">Sair</button></nav>';
+  function open() { drw.hidden = false; try { drw.querySelector('.x').focus(); } catch (e) {} }
+  function close() { drw.hidden = true; }
+  drw.addEventListener('click', function (e) { if (e.target === drw) close(); });
+  drw.querySelector('.x').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drw.hidden) close(); });
+  drw.querySelector('#tm-out').addEventListener('click', function () {
+    var go = function () { location.href = BASE || './'; };
+    try { if (window.TMAuth) { Promise.resolve(TMAuth.signOut()).then(go, go); return; } } catch (e) {}
+    go();
+  });
+
+  var btn = document.createElement('button');
+  btn.className = 'tm-mbtn'; btn.type = 'button'; btn.setAttribute('aria-label', 'Abrir menu');
+  btn.innerHTML = '<i aria-hidden="true"></i>Menu';
+  btn.addEventListener('click', open);
+
+  function mount() {
+    document.body.appendChild(drw);
+    var menuView = document.getElementById('v-menu');
+    var header = menuView ? menuView.querySelector('header') : document.querySelector('header.topbar, header.brandbar');
+    if (!header) return;
+    var out = header.querySelector('#btn-out');
+    if (out) { out.hidden = true; header.insertBefore(btn, out); } else header.appendChild(btn);
+    var back = header.querySelector('a.sub'); if (back) back.hidden = true;
+    /* durante a operação na corretora de treino o menu some, para o lead não sair no meio */
+    setInterval(function () { var br = document.getElementById('v-broker'); btn.hidden = !!(br && !br.hidden); if (btn.hidden) close(); }, 500);
+  }
+  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+})();
