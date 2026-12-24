@@ -205,6 +205,16 @@
       cp.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next);
       cp.innerHTML = '<span class="tm-dot"></span>' + (s.live ? 'AO VIVO' : 'Próx. ' + s.next);
     }
+    var sl = document.getElementById('tm-sb-live');
+    if (sl) {
+      sl.className = 'lv ' + (s.live ? 'on' : 'off');
+      sl.href = s.live ? supLink('quero_operar') : '#';
+      sl.title = s.live ? 'Sessão das ' + s.start + ' ao vivo agora' : 'Próxima sessão às ' + s.next;
+      sl.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next + ', em ' + fmtUntil(s.until));
+      sl.innerHTML = '<span class="lvd" aria-hidden="true"><span></span></span><span class="lv-t">' +
+        (s.live ? '<small>Ao vivo agora</small><b>Sessão das ' + s.start + '</b>' : '<small>Próxima sessão</small><b>' + s.next + ' · em ' + fmtUntil(s.until) + '</b>') +
+        '</span>' + (s.live ? '<span class="lv-go" aria-hidden="true">OPERAR</span>' : '');
+    }
     var top = document.querySelector('#v-broker .qx-top');
     if (top) {
       var pill = document.getElementById('tm-pill');
@@ -290,6 +300,17 @@
     '.tm-sb .rk-txt b{display:block;font:700 18px "Chakra Petch",sans-serif;letter-spacing:.06em;color:var(--c);text-transform:uppercase}' +
     '.tm-sb .rk-bar{display:flex;gap:3px;margin:6px 0 4px}.tm-sb .rk-bar i{flex:1;height:4px;border-radius:2px;background:#164a51}.tm-sb .rk-bar i.on{background:var(--c)}' +
     '.tm-sb .rk-nx{font-size:12px;color:#86b2b6;white-space:normal;line-height:1.35}.tm-sb .rk-nx b{color:#dff6f7;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:0;text-transform:none;display:inline}' +
+    '.tm-sb .lv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid #164a51;background:#0a2529;margin:0 0 6px;text-decoration:none;color:#dff6f7;box-sizing:border-box;width:100%}' +
+    '.tm-sb .lv.on{border-color:rgba(255,59,92,.65);background:rgba(255,59,92,.1);box-shadow:0 0 18px rgba(255,59,92,.18)}' +
+    '.tm-sb .lv.off{cursor:default}' +
+    '.tm-sb .lv .lvd{width:22px;flex:none;display:flex;justify-content:center}.tm-sb .lv .lvd span{width:12px;height:12px;border-radius:50%;background:#4b6b70}' +
+    '.tm-sb .lv.on .lvd span{background:#ff3b5c;animation:tmLive 1.6s infinite}' +
+    '.tm-sb .lv-t{min-width:0;flex:1}.tm-sb .lv-t small{display:block;font:700 10px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#86b2b6}' +
+    '.tm-sb .lv.on .lv-t small{color:#ff8fa3}.tm-sb .lv-t b{display:block;font:600 14px "IBM Plex Sans",sans-serif;color:#fff;white-space:normal;line-height:1.3}' +
+    '.tm-sb .lv-go{flex:none;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.06em;background:#ff3b5c;color:#fff;border-radius:6px;padding:6px 9px}' +
+    'html:not(.tm-sb-open) .tm-sb .lv{padding:10px 0;justify-content:center;border-color:transparent;background:none;box-shadow:none}' +
+    'html:not(.tm-sb-open) .tm-sb .lv-t,html:not(.tm-sb-open) .tm-sb .lv-go{display:none}' +
+    '.tm-sb .tgl{user-select:none;-webkit-user-select:none}' +
     '.tm-lab{left:calc(var(--tm-mini) + 12px)!important}' +
     '@media (prefers-reduced-motion:reduce){.tm-sb,body{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -301,6 +322,7 @@
   sb.innerHTML =
     '<button class="row tgl" type="button" id="tm-sbt" aria-expanded="false" title="Abrir ou recolher o menu"><span class="ic" aria-hidden="true"><i></i></span><span class="lb">Recolher menu</span></button>' +
     '<button class="rk" type="button" id="tm-sb-rank" title="Seu nível"></button>' +
+    '<a class="lv" id="tm-sb-live" href="#" target="_blank" rel="noopener"></a>' +
     row('home', BASE || './', '🏠', 'Início') +
     row('sim', BASE + 'simulador/', '📈', 'Simulador de sinais') +
     row('calc', BASE + 'calculadora/', '🧮', 'Calculadora') +
@@ -322,6 +344,9 @@
 
   sb.addEventListener('click', function (e) {
     if (e.target.closest('#tm-sbt')) { setOpen(!root.classList.contains('tm-sb-open'), true); return; }
+    var lvEl = e.target.closest('#tm-sb-live');
+    if (lvEl && lvEl.classList.contains('off')) { e.preventDefault(); if (!root.classList.contains('tm-sb-open')) setOpen(true, false); return; }
+    if (lvEl) { try { navigator.clipboard.writeText('Olá! Vi que a sessão está ao vivo e quero operar com vocês.').catch(function () {}); } catch (x) {} return; }
     if (e.target.closest('#tm-sb-rank')) { if (!root.classList.contains('tm-sb-open')) setOpen(true, false); else location.href = (BASE || './') + (here === 'home' ? '#tm-level' : ''); return; }
     if (e.target.closest('#tm-out')) {
       var go = function () { location.href = BASE || './'; };
@@ -344,6 +369,7 @@
     var back = document.querySelector('header a.sub'); if (back) back.style.setProperty('display', 'none', 'important');
     sync(); setInterval(sync, 400);
     if (window.TMJourney) TMJourney.render();
+    if (window.TMLive) TMLive.render();
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
