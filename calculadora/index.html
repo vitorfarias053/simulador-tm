@@ -8,88 +8,201 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=202612241140">
+<link rel="stylesheet" href="../assets/style.css?v=202612241835">
 <style>
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.res{display:flex;flex-direction:column;gap:10px}
-.steps{display:flex;flex-direction:column;gap:8px}
-.step{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-variant-numeric:tabular-nums}
-.step b{font-family:var(--display);font-size:16px}
-.step .v{font-family:var(--display);font-weight:700;font-size:20px;color:#fff}
-.step .w{font-size:13px;color:var(--win);text-align:right;min-width:110px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.kpi span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--display)}
-.kpi b{font-family:var(--display);font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
-.kpi.risk b{color:var(--warn)}
-@media (max-width:420px){.step{grid-template-columns:1fr auto}.step .w{grid-column:1/-1;text-align:left}}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px}
+.tabs button{flex:1;background:none;border:1px solid transparent;color:var(--muted);font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;border-radius:7px;padding:11px 8px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--panel-2);border-color:var(--neon);color:#fff}
+.sheet{display:flex;flex-direction:column;gap:14px}
+.sheet[hidden]{display:none}
+.ttl{margin:0;font-family:var(--display);font-size:clamp(22px,5vw,30px);letter-spacing:.06em;color:#fff;text-align:center;text-transform:uppercase}
+.sel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hint{margin:0;color:var(--muted);font-size:14px;line-height:1.5;text-align:center}
+.bank{display:flex;flex-direction:column;gap:6px}
+.bank label{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bank .in{display:flex;align-items:center;gap:10px;background:#0b3a5c;border:2px solid #3aa0ff;border-radius:10px;padding:4px 14px;box-shadow:0 0 18px rgba(58,160,255,.25)}
+.bank .in span{font-family:var(--display);font-weight:700;color:#9fd0ff;font-size:16px}
+.bank input{background:transparent;border:0;font-family:var(--display);font-weight:700;font-size:26px;color:#fff;padding:8px 0;min-height:52px}
+.bank input:focus{outline:none}
+.bank .arrow{font-size:13px;color:#9fd0ff;font-family:var(--display);letter-spacing:.06em}
+.tbl{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl .hd{display:flex;justify-content:space-between;gap:8px;background:var(--panel-2);padding:10px 14px;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--neon)}
+.tbl .hd span:last-child{color:var(--muted)}
+.tbl .r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--line);font-size:16px}
+.tbl .r b{font-family:var(--display);font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+.tbl .r.tot{background:rgba(255,200,87,.06)}.tbl .r.tot b{color:var(--warn)}
+.tpsl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;text-align:center}
+.box small{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.box b{font-family:var(--display);font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+.box.tp{background:rgba(47,227,155,.1);border:1px solid rgba(47,227,155,.6)}.box.tp small{color:var(--win)}
+.box.sl{background:rgba(255,79,109,.1);border:1px solid rgba(255,79,109,.6)}.box.sl small{color:var(--loss)}
+.empty{color:var(--muted)!important;font-size:20px!important}
+.chart{background:#061b1e;border:1px solid var(--line);border-radius:10px;padding:12px}
+.chart h3{margin:0 0 8px;font-family:var(--display);font-size:13px;letter-spacing:.1em;color:var(--neon);text-transform:uppercase}
+.chart svg{display:block;width:100%;height:auto}
+.legend{font-size:13px;color:var(--muted);text-align:center;margin:0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin:0 4px 0 8px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sum div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.sum small{display:block;font-family:var(--display);font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.sum b{font-family:var(--display);font-size:17px;color:#fff;font-variant-numeric:tabular-nums}
+.sum .up{color:var(--win)}.sum .dn{color:var(--loss)}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.day{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px}
+.day label{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--muted);white-space:nowrap;min-width:52px}
+.day input{background:#0b3a5c;border:1px solid #3aa0ff;min-height:40px;padding:8px;font-variant-numeric:tabular-nums}
+.day.up label{color:var(--win)}.day.dn label{color:var(--loss)}
+.clear{align-self:center;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:10px 14px;font-family:var(--display);font-size:13px;letter-spacing:.06em;cursor:pointer;min-height:42px}
+@media (max-width:480px){.bank .arrow{display:none}.days{grid-template-columns:repeat(2,1fr)}.day{flex-direction:column;align-items:stretch;gap:4px;padding:8px}.day label{min-width:0;font-size:11px}.day input{min-width:0}}
+@media (max-width:420px){.tpsl{grid-template-columns:1fr}.box b{font-size:24px}}
 </style>
 <script>(function(){try{var d=document.documentElement,s=document.createElement('style');s.textContent='html.tm-hassb body{padding-left:64px}@media (min-width:900px){html.tm-hassb.tm-sb-open body{padding-left:252px}}html.tm-hassb.tm-sb-off body{padding-left:0}';document.head.appendChild(s);d.classList.add('tm-hassb');if(window.matchMedia&&matchMedia('(min-width: 900px)').matches&&localStorage.getItem('tm_sb')!=='mini')d.classList.add('tm-sb-open');}catch(e){}})();</script>
 </head>
 <body>
 <script>document.documentElement.style.visibility='hidden';</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../assets/auth.js?v=202612241140"></script>
+<script src="../assets/auth.js?v=202612241835"></script>
 <script>TMAuth.guard('../').then(function(s){if(s)document.documentElement.style.visibility='';});</script>
 <div class="wrap" style="max-width:760px">
   <header class="topbar">
     <a class="brand" href="../"><span><b>MAGIC TRADER</b><small>Área de membros</small></span></a>
   </header>
-  <div>
-    <h1>Calculadora de gerenciamento</h1>
-    <p class="lead" style="margin-top:6px">Digite a sua banca e quanto quer usar na entrada. A calculadora mostra o valor de cada gale e quanto você arrisca em um sinal.</p>
+  <div class="tabs" role="tablist" aria-label="Gerenciamento">
+    <button role="tab" id="tab-c" aria-controls="p-c" aria-selected="true" data-i18n="tabCalc"></button>
+    <button role="tab" id="tab-e" aria-controls="p-e" aria-selected="false" data-i18n="tabEvo"></button>
   </div>
-  <section class="card hud">
-    <form class="form" id="f" novalidate>
-      <div class="field"><label for="banca">Banca (R$)</label><input id="banca" type="text" inputmode="decimal" value="500"></div>
-      <div class="field"><label for="pct">Entrada (% da banca)</label><input id="pct" type="text" inputmode="decimal" value="1"></div>
-      <div class="field"><label for="gales">Gales</label><select id="gales"><option value="0">Sem gale</option><option value="1">Até 1 gale</option><option value="2" selected>Até 2 gales</option><option value="3">Até 3 gales</option></select></div>
-      <div class="field"><label for="mult">Gale multiplica</label><select id="mult"><option value="2" selected>2x (dobra)</option><option value="2.2">2,2x</option><option value="2.25">2,25x</option><option value="2.3">2,3x</option><option value="2.5">2,5x</option></select></div>
-      <div class="field"><label for="pay">Pagamento da corretora (%)</label><input id="pay" type="text" inputmode="decimal" value="85"></div>
-    </form>
-  </section>
-  <section class="res" aria-live="polite">
-    <h2>Valores de cada entrada</h2>
-    <div class="steps" id="steps"></div>
-    <div class="kpis">
-      <div class="kpi risk"><span>Risco total no sinal</span><b id="k-risk">—</b></div>
-      <div class="kpi risk"><span>% da banca em risco</span><b id="k-pct">—</b></div>
-      <div class="kpi"><span>Sinais com loss até zerar</span><b id="k-n">—</b></div>
+
+  <section class="card sheet" id="p-c" role="tabpanel" aria-labelledby="tab-c">
+    <h1 class="ttl" data-i18n="title"></h1>
+    <div class="sel">
+      <div class="field"><label for="cur" data-i18n="currency"></label><select id="cur"><option value="USD">USD</option><option value="NGN">NGN</option></select></div>
+      <div class="field"><label for="lang" data-i18n="language"></label><select id="lang"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select></div>
     </div>
-    <p class="msg warn" id="alert" hidden></p>
+    <p class="hint" data-i18n="hint1"></p>
+    <div class="bank">
+      <label for="banca" data-i18n="bankLbl"></label>
+      <div class="in"><span id="cur-sym">USD</span><input id="banca" type="number" inputmode="decimal" min="0" step="any" placeholder="0" autocomplete="off"><span class="arrow" data-i18n="enter"></span></div>
+    </div>
+    <p class="hint" data-i18n="hint2"></p>
+    <div class="tbl" aria-live="polite">
+      <div class="hd"><span data-i18n="sugg"></span><span id="vals-in"></span></div>
+      <div class="r"><span data-i18n="entry"></span><b id="o-e">—</b></div>
+      <div class="r"><span data-i18n="g1"></span><b id="o-g1">—</b></div>
+      <div class="r"><span data-i18n="g2"></span><b id="o-g2">—</b></div>
+      <div class="r tot"><span data-i18n="total"></span><b id="o-t">—</b></div>
+    </div>
+    <div class="tpsl">
+      <div class="box tp"><small data-i18n="tp"></small><b id="o-tp">—</b></div>
+      <div class="box sl"><small data-i18n="sl"></small><b id="o-sl">—</b></div>
+    </div>
   </section>
-  <p class="foot">O "risco total" é o que você perde se a entrada e todos os gales derem loss. Operar envolve risco de perda: use só um valor que você pode perder.</p>
+
+  <section class="card sheet" id="p-e" role="tabpanel" aria-labelledby="tab-e" hidden>
+    <h1 class="ttl" data-i18n="evoTitle"></h1>
+    <p class="hint"><span data-i18n="recCur"></span>: <b id="rec-cur">USD</b> · <span data-i18n="legend"></span></p>
+    <p class="hint" data-i18n="evoHint"></p>
+    <div class="sum">
+      <div><small data-i18n="start"></small><b id="s-a">—</b></div>
+      <div><small data-i18n="now"></small><b id="s-b">—</b></div>
+      <div><small data-i18n="var"></small><b id="s-c">—</b></div>
+    </div>
+    <div class="chart"><h3 data-i18n="chartT"></h3><div id="chart"></div>
+      <p class="legend"><i style="background:var(--win)"></i><span data-i18n="up"></span><i style="background:var(--loss)"></i><span data-i18n="down"></span></p></div>
+    <div class="days" id="days"></div>
+    <button class="clear" type="button" id="clear" data-i18n="clear"></button>
+  </section>
+  <p class="foot" data-i18n="foot"></p>
 </div>
 <script>
 (function(){
   function $(id){return document.getElementById(id);}
-  function num(s){s=String(s||'').trim();if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');var v=parseFloat(s);return isFinite(v)?v:NaN;}
-  function brl(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});}
-  function r2(v){return Math.round(v*100)/100;}
-  function calc(){
-    var banca=num($('banca').value),pct=num($('pct').value),g=+$('gales').value,m=+$('mult').value,pay=num($('pay').value)/100;
-    if(!(banca>0)||!(pct>0)||!(pay>0)){$('steps').innerHTML='<p class="msg err">Preencha a banca, a % da entrada e o pagamento com números maiores que zero.</p>';['k-risk','k-pct','k-n'].forEach(function(i){$(i).textContent='—';});$('alert').hidden=true;return;}
-    var e=r2(banca*pct/100),vals=[],acc=0,h='';
-    for(var k=0;k<=g;k++){vals.push(r2(e*Math.pow(m,k)));}
-    vals.forEach(function(v,k){
-      var lucro=r2(v*pay-acc);acc=r2(acc+v);
-      h+='<div class="step"><b>'+(k===0?'Entrada':k+'º gale')+'</b><span class="v">'+brl(v)+'</span><span class="w">Win aqui: '+(lucro>=0?'+':'')+brl(lucro)+'</span></div>';
-    });
-    $('steps').innerHTML=h;
-    var risk=acc,rp=risk/banca*100;
-    $('k-risk').textContent=brl(risk);
-    $('k-pct').textContent=rp.toFixed(1).replace('.',',')+'%';
-    $('k-n').textContent=String(Math.floor(banca/risk));
-    var a=$('alert');
-    if(rp>10){a.textContent='Atenção: se este sinal der loss até o último gale, você perde '+rp.toFixed(1).replace('.',',')+'% da banca de uma vez. Considere uma entrada menor.';a.hidden=false;}
-    else a.hidden=true;
+  var L={
+    pt:{tabCalc:'Calculadora',tabEvo:'Evolução da banca',title:'Calculadora de banca',currency:'Moeda',language:'Idioma',hint1:'Selecione a moeda e o idioma. Depois digite sua banca no campo azul.',bankLbl:'Valor da banca',enter:'← DIGITE AQUI',hint2:'Selecione a moeda e digite sua banca. A sugestão é calculada automaticamente.',sugg:'Sugestão de entradas',valsIn:'Valores em ',entry:'Entrada',g1:'Gale 1 (G1)',g2:'Gale 2 (G2)',total:'Exposição total',tp:'Take profit | 3 wins',sl:'Stop-loss | 1 loss completo',evoTitle:'Evolução da banca',recCur:'Moeda dos registros',legend:'velas verdes = banca subiu • vermelhas = caiu',evoHint:'Digite só o saldo da banca no fim de cada dia nos campos azuis.',chartT:'Velas diárias da banca • 50 dias',day:'Dia',up:'Subiu',down:'Caiu',start:'Banca inicial',now:'Banca atual',var:'Variação',clear:'Limpar registros',confirm:'Apagar todos os saldos anotados?',foot:'Os valores ficam salvos só neste aparelho. Operar envolve risco de perda.'},
+    en:{tabCalc:'Calculator',tabEvo:'Bankroll evolution',title:'Bankroll calculator',currency:'Currency',language:'Language',hint1:'Select currency and language. Then enter your bankroll in the highlighted blue cell.',bankLbl:'Bankroll value',enter:'← ENTER HERE',hint2:'Select the currency and enter your bankroll. The suggestion will be calculated automatically.',sugg:'Entry suggestion',valsIn:'Values in ',entry:'Entry',g1:'Gale 1 (G1)',g2:'Gale 2 (G2)',total:'Total exposure',tp:'Take profit | 3 wins',sl:'Stop-loss | 1 full loss',evoTitle:'Bankroll evolution',recCur:'Record currency',legend:'green candles = bankroll up • red = down',evoHint:'Enter only the bankroll balance at the end of each day in the blue cells.',chartT:'Daily bankroll candles • 50 days',day:'Day',up:'Up',down:'Down',start:'Starting',now:'Current',var:'Change',clear:'Clear records',confirm:'Delete all recorded balances?',foot:'Values are saved on this device only. Trading involves risk of loss.'},
+    es:{tabCalc:'Calculadora',tabEvo:'Evolución de la banca',title:'Calculadora de banca',currency:'Moneda',language:'Idioma',hint1:'Selecciona la moneda y el idioma. Luego introduce tu banca en la celda azul resaltada.',bankLbl:'Valor de la banca',enter:'← ESCRIBE AQUÍ',hint2:'Selecciona la moneda e introduce tu banca. La sugerencia se calculará automáticamente.',sugg:'Sugerencia de entradas',valsIn:'Valores en ',entry:'Entrada',g1:'Gale 1 (G1)',g2:'Gale 2 (G2)',total:'Exposición total',tp:'Stop-win | 3 victorias',sl:'Stop-loss | 1 pérdida completa',evoTitle:'Evolución de la banca',recCur:'Moneda de los registros',legend:'velas verdes = aumento de la banca • rojas = caída',evoHint:'Introduce solo el saldo de la banca al final de cada día en las celdas azules.',chartT:'Velas diarias de la banca • 50 días',day:'Día',up:'Subida',down:'Bajada',start:'Inicial',now:'Actual',var:'Variación',clear:'Borrar registros',confirm:'¿Borrar todos los saldos anotados?',foot:'Los valores se guardan solo en este dispositivo. Operar implica riesgo de pérdida.'},
+    fr:{tabCalc:'Calculatrice',tabEvo:'Évolution du capital',title:'Calculatrice de capital',currency:'Devise',language:'Langue',hint1:'Choisissez la devise et la langue. Saisissez ensuite votre capital dans la cellule bleue.',bankLbl:'Montant du capital',enter:'← SAISISSEZ ICI',hint2:'Choisissez la devise et saisissez votre capital. La suggestion sera calculée automatiquement.',sugg:'Suggestion de mises',valsIn:'Valeurs en ',entry:'Mise',g1:'Martingale 1 (G1)',g2:'Martingale 2 (G2)',total:'Exposition totale',tp:'Take profit | 3 gains',sl:'Stop-loss | 1 perte complète',evoTitle:'Évolution du capital',recCur:'Devise du suivi',legend:'bougies vertes = hausse du capital • rouges = baisse',evoHint:'Saisissez uniquement le solde du capital en fin de journée dans les cellules bleues.',chartT:'Bougies journalières du capital • 50 jours',day:'Jour',up:'Hausse',down:'Baisse',start:'Initial',now:'Actuel',var:'Variation',clear:'Effacer le suivi',confirm:'Effacer tous les soldes enregistrés ?',foot:'Les valeurs sont enregistrées sur cet appareil uniquement. Trader comporte un risque de perte.'}
+  };
+  var LOC={pt:'pt-BR',en:'en-US',es:'es-ES',fr:'fr-FR'};
+  var NGN=1500, DAYS=50;
+  function load(){try{return JSON.parse(localStorage.getItem('tm_gest')||'{}');}catch(e){return {};}}
+  var S=load(); S.cur=S.cur||'USD'; S.lang=S.lang||'pt'; S.days=S.days||[];
+  function save(){try{localStorage.setItem('tm_gest',JSON.stringify(S));}catch(e){}}
+  function t(k){return (L[S.lang]||L.pt)[k];}
+  function num(v){if(v===''||v==null)return null;var n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;}
+  function fmt(v){if(v===''||v==null)return '—';return Number(v).toLocaleString(LOC[S.lang],{minimumFractionDigits:0,maximumFractionDigits:2})+' '+S.cur;}
+  /* mesma regra da planilha: tabela fixa por faixa de banca (em USD) */
+  function sugg(banca){
+    if(banca==null)return null;
+    var y=S.cur==='NGN'?banca/NGN:banca;
+    var e,g1,g2;
+    if(y>1000){e=Math.floor(y*0.10/7);g1=e*2;g2=e*4;}
+    else if(y<1)return null;
+    else if(y<=20){e=1;g1=1;g2=2;}
+    else if(y<=30){e=1;g1=2;g2=3;}
+    else if(y<50){e=1;g1=2;g2=4;}
+    else if(y<100){e=2;g1=4;g2=8;}
+    else if(y<150){e=3;g1=6;g2=12;}
+    else if(y<200){e=4;g1=8;g2=16;}
+    else if(y<300){e=5;g1=10;g2=20;}
+    else if(y<400){e=8;g1=16;g2=32;}
+    else {e=10;g1=20;g2=40;}
+    var k=S.cur==='NGN'?NGN:1;
+    return {e:e*k,g1:g1*k,g2:g2*k,tot:(e+g1+g2)*k,tp:e*3*k};
   }
-  function userCalc(){calc();var banca=num($('banca').value),pct=num($('pct').value),m=+$('mult').value;if(banca>0&&pct>0){var e=r2(banca*pct/100);try{window.dispatchEvent(new CustomEvent('tm:calc',{detail:{banca:banca,entrada:e,gale:r2(e*m)}}));}catch(x){}}}
-  ['banca','pct','gales','mult','pay'].forEach(function(id){$(id).addEventListener('input',userCalc);$(id).addEventListener('change',userCalc);});
-  $('f').addEventListener('submit',function(e){e.preventDefault();});
-  calc();
+  function i18n(){
+    document.documentElement.lang=S.lang==='pt'?'pt-BR':S.lang;
+    document.querySelectorAll('[data-i18n]').forEach(function(el){el.textContent=t(el.getAttribute('data-i18n'));});
+    $('vals-in').textContent=t('valsIn')+S.cur;$('cur-sym').textContent=S.cur;$('rec-cur').textContent=S.cur;
+  }
+  var lastSent='';
+  function calc(user){
+    var b=num($('banca').value),r=sugg(b);
+    $('o-e').textContent=r?fmt(r.e):'—';$('o-g1').textContent=r?fmt(r.g1):'—';$('o-g2').textContent=r?fmt(r.g2):'—';$('o-t').textContent=r?fmt(r.tot):'—';
+    $('o-tp').textContent=r?fmt(r.tp):'—';$('o-sl').textContent=r?fmt(r.tot):'—';
+    ['o-e','o-g1','o-g2','o-t','o-tp','o-sl'].forEach(function(id){$(id).classList.toggle('empty',!r);});
+    if(user&&r){var key=b+S.cur;if(key!==lastSent){lastSent=key;try{window.dispatchEvent(new CustomEvent('tm:calc',{detail:{banca:b,entrada:r.e,gale:r.g1,cur:S.cur}}));}catch(e){}}}
+    drawEvo();
+  }
+  /* evolução: velas diárias (abertura = saldo do dia anterior; no dia 1, a banca da calculadora) */
+  function days(){
+    var h='';for(var i=0;i<DAYS;i++){h+='<div class="day" id="d'+i+'"><label for="di'+i+'">'+t('day')+' '+String(i+1).padStart(2,'0')+'</label><input id="di'+i+'" data-d="'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+(S.days[i]!=null?S.days[i]:'')+'"></div>';}
+    $('days').innerHTML=h;
+  }
+  function drawEvo(){
+    var base=num($('banca').value),c=[],prev=null;
+    for(var i=0;i<DAYS;i++){var v=S.days[i];if(v==null){c.push(null);continue;}var o=prev!=null?prev:(base!=null?base:v);c.push({o:o,c:v});prev=v;
+      var el=$('d'+i);if(el){el.classList.toggle('up',v>o);el.classList.toggle('dn',v<o);}}
+    for(var j=0;j<DAYS;j++){if(S.days[j]==null){var e2=$('d'+j);if(e2){e2.classList.remove('up','dn');}}}
+    var vals=[];c.forEach(function(x){if(x){vals.push(x.o,x.c);}});
+    var W=400,H=210,P=36;
+    var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+t('chartT')+'">';
+    if(!vals.length){svg+='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="#86b2b6" font-size="13" font-family="IBM Plex Sans,sans-serif">'+t('evoHint')+'</text></svg>';$('chart').innerHTML=svg;$('s-a').textContent='—';$('s-b').textContent='—';$('s-c').textContent='—';$('s-c').className='';return;}
+    var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);if(mn===mx){mn=mn*0.95;mx=mx*1.05||1;}
+    var pad=(mx-mn)*0.1;mn=Math.max(0,mn-pad);mx+=pad;
+    function Y(v){return 10+(H-30)*(1-(v-mn)/(mx-mn));}
+    for(var g=0;g<=4;g++){var gv=mn+(mx-mn)*g/4,gy=Y(gv);svg+='<line x1="'+P+'" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" stroke="#164a51" stroke-width="1"/><text x="'+(P-4)+'" y="'+(gy+4)+'" text-anchor="end" fill="#86b2b6" font-size="11" font-family="IBM Plex Sans,sans-serif">'+Math.round(gv).toLocaleString(LOC[S.lang])+'</text>';}
+    var bw=(W-P)/DAYS;
+    c.forEach(function(x,i){if(!x)return;var up=x.c>=x.o,col=x.c>x.o?'#2fe39b':x.c<x.o?'#ff4f6d':'#86b2b6',y1=Y(Math.max(x.o,x.c)),y2=Y(Math.min(x.o,x.c));svg+='<rect x="'+(P+i*bw+bw*0.15)+'" y="'+y1+'" width="'+(bw*0.7)+'" height="'+Math.max(2,y2-y1)+'" rx="1.5" fill="'+col+'"><title>'+t('day')+' '+(i+1)+': '+fmt(x.c)+'</title></rect>';});
+    for(var k=0;k<DAYS;k+=10){svg+='<text x="'+(P+k*bw+bw/2)+'" y="'+(H-4)+'" text-anchor="middle" fill="#86b2b6" font-size="11" font-family="IBM Plex Sans,sans-serif">'+(k+1)+'</text>';}
+    svg+='</svg>';$('chart').innerHTML=svg;
+    var first=null,last=null;c.forEach(function(x){if(x){if(!first)first=x;last=x;}});
+    var st=first.o,cu=last.c,vr=st?((cu-st)/st*100):0;
+    $('s-a').textContent=fmt(st);$('s-b').textContent=fmt(cu);
+    $('s-c').textContent=(vr>0?'+':'')+vr.toLocaleString(LOC[S.lang],{maximumFractionDigits:1})+'%';$('s-c').className=vr>0?'up':vr<0?'dn':'';
+  }
+  /* eventos */
+  $('cur').value=S.cur;$('lang').value=S.lang;if(S.banca!=null)$('banca').value=S.banca;
+  $('cur').addEventListener('change',function(){S.cur=this.value;save();i18n();calc(true);});
+  $('lang').addEventListener('change',function(){S.lang=this.value;save();i18n();days();calc(false);});
+  $('banca').addEventListener('input',function(){S.banca=num(this.value);save();calc(true);});
+  $('days').addEventListener('input',function(e){var i=+e.target.getAttribute('data-d');if(isNaN(i))return;S.days[i]=num(e.target.value);save();drawEvo();});
+  $('clear').addEventListener('click',function(){if(!confirm(t('confirm')))return;S.days=[];save();days();drawEvo();});
+  function tab(w){var c=w==='c';$('tab-c').setAttribute('aria-selected',c);$('tab-e').setAttribute('aria-selected',!c);$('p-c').hidden=!c;$('p-e').hidden=c;}
+  $('tab-c').addEventListener('click',function(){tab('c');});$('tab-e').addEventListener('click',function(){tab('e');});
+  i18n();days();calc(false);
 })();
 </script>
-<script src="../assets/tm-ui.js?v=202612241140"></script>
+<script src="../assets/tm-ui.js?v=202612241835"></script>
 </body>
 </html>

@@ -55,6 +55,7 @@
   function pad(n) { return String(n).padStart(2, '0'); }
   function hm(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function money(v, cur) { if (!cur || cur === 'BRL') return brl(v); return Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' ' + cur; }
   function brl(v) { return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
   function stGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function stSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
@@ -139,7 +140,7 @@
     ao_vivo: { again: 0, build: function () { var s = status(); return { cls: 'live', top: '<span class="tag"><span class="tm-dot"></span>AO VIVO AGORA</span>', title: 'Estamos nas sessões!', text: 'Os sinais estão sendo enviados agora no grupo, na sessão das <b>' + esc(s.live ? s.start : s.next) + '</b>. Deseja operar com a gente?', go: { label: 'Quero operar com vocês', href: supLink('quero_operar'), tg: true, msg: 'Olá! Vi que a sessão está ao vivo e quero operar com vocês.' }, hint: 'A mensagem já vai copiada: no Telegram, é só colar e enviar.' }; } },
     aprovado: { again: 720, build: function () { return { cls: 'gold', ic: '🏆', title: 'Você está pronto para a conta real', text: 'Você foi aprovado no treino. Agora é fazer seu 1º depósito e operar os sinais com a gente. ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP }, alt: { label: 'Falar com o suporte antes', href: supLink('aprovado'), msg: 'Olá! Fui aprovado no simulador e quero começar na conta real.' }, hint: 'Comece com um valor que você pode perder.' }; } },
     nota_baixa: { again: 180, build: function () { return { ic: '💪', title: 'Quer ajuda para chegar no 10?', text: 'O suporte te mostra em poucos minutos o que ajustar na sua entrada. Depois é só treinar de novo.', go: { label: 'Falar com o suporte', href: supLink('ajuda_treino'), tg: true, msg: 'Olá! Fiz o treino no simulador e quero ajuda para melhorar minha nota.' }, hint: 'A mensagem já vai copiada: é só colar e enviar.', no: 'Vou treinar de novo' }; } },
-    calculadora: { again: 720, build: function (d) { d = d || {}; return { cls: 'green', ic: '📊', title: 'Sua estratégia está pronta', text: (d.banca ? 'Com banca de <b>' + brl(d.banca) + '</b>: entrada de <b>' + brl(d.entrada) + '</b> e 1º gale de <b>' + brl(d.gale) + '</b>. ' : '') + 'Quer colocar em prática com os sinais do grupo? ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP }, alt: { label: 'Tirar dúvida com o suporte', href: supLink('calculadora'), msg: 'Olá! Montei meu gerenciamento na calculadora e quero começar.' }, hint: 'Comece com um valor que você pode perder.' }; } },
+    calculadora: { again: 720, build: function (d) { d = d || {}; return { cls: 'green', ic: '📊', title: 'Sua estratégia está pronta', text: (d.banca ? 'Com banca de <b>' + money(d.banca, d.cur) + '</b>: entrada de <b>' + money(d.entrada, d.cur) + '</b> e 1º gale de <b>' + money(d.gale, d.cur) + '</b>. ' : '') + 'Quer colocar em prática com os sinais do grupo? ' + sessionLine(), go: { label: 'Fazer meu 1º depósito', href: DEP }, alt: { label: 'Tirar dúvida com o suporte', href: supLink('calculadora'), msg: 'Olá! Montei meu gerenciamento na calculadora e quero começar.' }, hint: 'Comece com um valor que você pode perder.' }; } },
     voltou: { again: 360, build: function () {
       var step;
       if (!J.get('treinou')) step = { t: 'Faça o treino no simulador: leva uns 10 minutos e você sai sabendo executar o sinal.', go: { label: 'Fazer o treino agora', href: BASE + 'simulador/' } };
@@ -247,7 +248,7 @@
       var t = e.target.closest('button[data-p]'); if (!t) return; var id = t.getAttribute('data-p');
       if (id === 'reset') { Object.keys(localStorage).forEach(function (k) { if (/^tm_(pop_|j_|live_seen|last_visit|lv)/.test(k)) stSet(k, null); }); t.textContent = 'Pronto! Recarregando…'; setTimeout(function () { location.reload(); }, 600); return; }
       if (id === 'nivel') { p.hidden = true; if (window.TMJourney) TMJourney.demo(); return; }
-      p.hidden = true; close(); show(id, id === 'calculadora' ? { banca: 500, entrada: 5, gale: 10 } : null, true);
+      p.hidden = true; close(); show(id, id === 'calculadora' ? { banca: 90, entrada: 2, gale: 4, cur: 'USD' } : null, true);
     });
     b.addEventListener('click', function () { p.hidden = !p.hidden; });
     document.body.appendChild(p); document.body.appendChild(b);
