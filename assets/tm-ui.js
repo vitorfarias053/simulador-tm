@@ -79,7 +79,7 @@
     return { live: false, next: best.start, until: Math.ceil(best.until) };
   }
   function fmtUntil(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? pad(r) : '') : r + ' min'; }
-  function sessionLine() { var s = status(); return s.live ? 'Estamos <b>AO VIVO</b> agora, na sessão das ' + s.start + '.' : 'A próxima sessão começa às <b>' + s.next + '</b>.'; }
+  function sessionLine() { var s = status(); return s.live ? 'Estamos <b>AO VIVO</b> agora, na sessão das ' + s.start + ' (horário de Brasília).' : 'A próxima sessão começa às <b>' + s.next + '</b> (horário de Brasília).'; }
 
   /* ---------- jornada do lead (fica salva no aparelho) ---------- */
   var J = { get: function (k) { return stGet('tm_j_' + k) === '1'; }, set: function (k) { stSet('tm_j_' + k, '1'); } };
@@ -202,7 +202,8 @@
       }
       cp.className = 'tm-corner ' + (s.live ? 'on' : 'off');
       cp.href = s.live ? supLink('quero_operar') : '#';
-      cp.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next);
+      cp.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next + ', horário de Brasília');
+      cp.title = 'Horário de Brasília (UTC-3)';
       cp.innerHTML = '<span class="tm-dot"></span>' + (s.live ? 'AO VIVO' : 'Próx. ' + s.next);
     }
     var sl = document.getElementById('tm-sb-live');
@@ -213,7 +214,7 @@
       sl.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next + ', em ' + fmtUntil(s.until));
       sl.innerHTML = '<span class="lvd" aria-hidden="true"><span></span></span><span class="lv-t">' +
         (s.live ? '<small>Ao vivo agora</small><b>Sessão das ' + s.start + '</b>' : '<small>Próxima sessão</small><b>' + s.next + ' · em ' + fmtUntil(s.until) + '</b>') +
-        '</span>' + (s.live ? '<span class="lv-go" aria-hidden="true">OPERAR</span>' : '');
+        '<em class="lv-tz">Horário de Brasília (UTC-3)</em></span>' + (s.live ? '<span class="lv-go" aria-hidden="true">OPERAR</span>' : '');
     }
     var top = document.querySelector('#v-broker .qx-top');
     if (top) {
@@ -307,6 +308,7 @@
     '.tm-sb .lv.on .lvd span{background:#ff3b5c;animation:tmLive 1.6s infinite}' +
     '.tm-sb .lv-t{min-width:0;flex:1}.tm-sb .lv-t small{display:block;font:700 10px "Chakra Petch",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#86b2b6}' +
     '.tm-sb .lv.on .lv-t small{color:#ff8fa3}.tm-sb .lv-t b{display:block;font:600 14px "IBM Plex Sans",sans-serif;color:#fff;white-space:normal;line-height:1.3}' +
+    '.tm-sb .lv-tz{display:block;font-style:normal;font-size:11px;color:#86b2b6;margin-top:2px;white-space:nowrap}' +
     '.tm-sb .lv-go{flex:none;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.06em;background:#ff3b5c;color:#fff;border-radius:6px;padding:6px 9px}' +
     'html:not(.tm-sb-open) .tm-sb .lv{padding:10px 0;justify-content:center;border-color:transparent;background:none;box-shadow:none}' +
     'html:not(.tm-sb-open) .tm-sb .lv-t,html:not(.tm-sb-open) .tm-sb .lv-go{display:none}' +
@@ -400,7 +402,7 @@
   function set(k) { try { localStorage.setItem('tm_j_' + k, '1'); } catch (e) {} }
   function doneCount() { var n = 0; STEPS.forEach(function (s) { if (get(s.key)) n++; }); return n; }
   function current() { for (var i = 0; i < STEPS.length; i++) if (!get(STEPS[i].key)) return i; return -1; }
-  function sessionLine() { try { var s = window.TMLive.status(); return s.live ? 'A sessão das <b>' + s.start + '</b> está ao vivo agora.' : 'Próxima sessão às <b>' + s.next + '</b>.'; } catch (e) { return ''; } }
+  function sessionLine() { try { var s = window.TMLive.status(); return s.live ? 'A sessão das <b>' + s.start + '</b> (horário de Brasília) está ao vivo agora.' : 'Próxima sessão às <b>' + s.next + '</b> (horário de Brasília).'; } catch (e) { return ''; } }
   function href(s) { return s.href === 'tg' ? SUP + '?start=quero_operar' : BASE + s.href; }
 
   var css = '' +
