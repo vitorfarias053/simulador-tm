@@ -16,6 +16,17 @@
 .linkbtn{background:none;border:0;color:var(--neon);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px;align-self:center;min-height:36px}
 .hello{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .view[hidden]{display:none}
+.faq{display:flex;flex-direction:column;gap:8px}
+.faq h2{margin:0 0 2px}
+.faq-it{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.faq-it summary{cursor:pointer;list-style:none;padding:13px 40px 13px 14px;font-family:var(--display);font-weight:600;font-size:15px;position:relative;min-height:44px}
+.faq-it summary::-webkit-details-marker{display:none}
+.faq-it summary::after{content:"+";position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--neon);font-size:20px;font-weight:700}
+.faq-it[open] summary::after{content:"−"}
+.faq-it[open]{border-color:var(--neon)}
+.faq-it p{margin:0;padding:0 14px 14px;color:var(--text);font-size:15px;line-height:1.5}
+.faq-it p b{color:#fff}
+.faq{margin-top:4px}
 </style>
 </head>
 <body>
@@ -87,6 +98,10 @@
         <span class="go">Abrir chat →</span>
       </a>
     </nav>
+    <section class="faq" aria-labelledby="faq-t">
+      <h2 id="faq-t">Dúvidas frequentes</h2>
+      <details class="faq-it"><summary>O que são opções binárias?</summary><p>É um tipo de operação em que você escolhe se o preço de um ativo (por exemplo, o par EUR/USD) vai estar <b>acima ou abaixo</b> do preço de entrada quando o tempo da operação acabar. Se acertar, recebe o valor de volta mais o pagamento da corretora (ex.: 92%). Se errar, perde o valor investido. É uma operação de alto risco.</p></details><details class="faq-it"><summary>O que é trade?</summary><p>Trade é cada operação que você faz: escolher o ativo, o tempo, o valor e a direção, e clicar para entrar. Quem faz trades é chamado de <b>trader</b>. No simulador, cada clique em Comprar ou Vender é um trade.</p></details><details class="faq-it"><summary>O que é CALL e PUT?</summary><p>São as duas direções da operação. <b>CALL</b> (botão Comprar) é prever que o preço vai <b>subir</b>. <b>PUT</b> (botão Vender) é prever que o preço vai <b>descer</b>. O sinal sempre diz qual das duas usar.</p></details><details class="faq-it"><summary>O que é gale?</summary><p>Gale é uma nova entrada que você faz <b>só quando a entrada anterior perde</b>. Ela entra na vela seguinte, na <b>mesma direção</b> do sinal, com o valor maior (normalmente o dobro). Ex.: entrada de R$ 10 perdeu → 1º gale de R$ 20. Deu win, você para. O sinal diz quantos gales usar no máximo.</p></details><details class="faq-it"><summary>O que é gerenciamento?</summary><p>É o plano de quanto você coloca em cada operação: o valor da entrada, quanto vale cada gale e quantos gales usar. Um bom gerenciamento usa só uma pequena parte do saldo em cada sinal, para que uma sequência de perdas não acabe com a sua banca. Comece sempre com um valor que você pode perder.</p></details><details class="faq-it"><summary>O que é OTC e mercado aberto?</summary><p>São versões diferentes do mesmo par. <b>Mercado aberto</b> segue o mercado real e só fica disponível nos dias e horários de mercado. <b>OTC</b> é a versão da própria corretora, disponível também nos fins de semana. Os preços são diferentes, então entre sempre no que o sinal pedir.</p></details>
+    </section>
     <p class="foot">Operar envolve risco de perda. Os treinos usam saldo fictício e não indicam resultado no mercado.</p>
   </div>
 </div>
