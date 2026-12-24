@@ -50,7 +50,7 @@
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
   var DEP = C.DEPOSITO_URL || 'https://quotex.com/pt/trade?step=1';
   var GAP = (C.POPUP_INTERVALO_MIN || 10) * 60000;
-  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  var BASE = (function () { var sc = document.querySelector('script[src*="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js.*$/, '') : ''; })();
   function supLink(start) { return SUP + (start ? '?start=' + encodeURIComponent(start) : ''); }
   function pad(n) { return String(n).padStart(2, '0'); }
   function hm(m) { m = ((m % 1440) + 1440) % 1440; return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
@@ -263,7 +263,7 @@
 (function () {
   var C = window.TM_CONFIG || {};
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
-  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  var BASE = (function () { var sc = document.querySelector('script[src*="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js.*$/, '') : ''; })();
   var path = location.pathname;
   var here = /\/simulador\/?/.test(path) ? 'sim' : /\/calculadora\/?/.test(path) ? 'calc' : 'home';
   var DESK = '(min-width: 900px)';
@@ -377,7 +377,7 @@
 /* ===== Jornada do lead: 4 etapas até operar ao vivo ===== */
 (function () {
   var C = window.TM_CONFIG || {};
-  var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
+  var BASE = (function () { var sc = document.querySelector('script[src*="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js.*$/, '') : ''; })();
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
   var DEP = C.DEPOSITO_URL || 'https://quotex.com/pt/trade?step=1';
   /* cada etapa fica concluída quando a chave tm_j_<key> é marcada (o simulador e a calculadora já marcam) */
