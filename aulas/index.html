@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aulas · Magic Trader</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=202612241125">
+<style>
+.hero{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);min-height:300px;display:flex;align-items:flex-end;background:#04161a}
+.hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,14,16,.96) 0%,rgba(3,14,16,.75) 45%,rgba(3,14,16,.1) 100%),linear-gradient(0deg,rgba(3,14,16,.9),transparent 55%)}
+.hero .in{position:relative;z-index:1;padding:24px;display:flex;flex-direction:column;gap:10px;max-width:520px}
+.hero .kick{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.2em;color:var(--neon);text-transform:uppercase}
+.hero h1{margin:0;font-family:var(--display);font-size:clamp(28px,6vw,44px);line-height:1.05;letter-spacing:.02em;color:#fff;text-transform:uppercase}
+.hero p{margin:0;color:#c3e3e6;font-size:15px;line-height:1.5}
+.hero .meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-radius:999px;padding:4px 9px;border:1px solid #6b5520;color:var(--warn);background:rgba(255,200,87,.08)}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+.play{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#04161a;border:0;border-radius:8px;padding:12px 20px;font-family:var(--display);font-weight:700;font-size:16px;cursor:pointer;min-height:46px}
+.play.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.crow{display:flex;flex-direction:column;gap:10px}
+.row-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row-h h2{margin:0;font-family:var(--display);font-size:18px;letter-spacing:.04em;color:#fff;text-transform:none}
+.arw{display:none;gap:6px}
+.arw button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;cursor:pointer}
+.arw button:hover{border-color:var(--neon)}
+@media (hover:hover) and (min-width:700px){.arw{display:flex}}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:min(72%,280px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+@media (min-width:900px){.track{grid-auto-columns:calc((100% - 36px)/4)}}
+.ls{scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#04161a;transition:transform .2s ease,border-color .2s}
+.ls:hover .th,.ls:focus-visible .th{transform:scale(1.03);border-color:var(--neon)}
+.ls:focus-visible{outline:none}
+.th svg{position:absolute;inset:0;width:100%;height:100%}
+.th:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(3,14,16,.92) 0%,rgba(3,14,16,.35) 55%,transparent)}
+.th .tag{position:absolute;top:8px;left:10px;z-index:1;font-family:var(--display);font-weight:700;font-size:10px;letter-spacing:.18em;color:var(--c);text-transform:uppercase}
+.th .lock{position:absolute;top:6px;right:6px;z-index:1;width:26px;height:26px;border-radius:50%;background:rgba(3,14,16,.75);border:1px solid #6b5520;display:flex;align-items:center;justify-content:center;font-size:12px}
+.th .tag{right:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .nm{position:absolute;left:10px;right:10px;bottom:9px;z-index:1;font-family:var(--display);font-weight:700;font-size:17px;line-height:1.1;color:#fff;text-transform:uppercase;letter-spacing:.02em}
+.th .pl{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.ls:hover .pl{opacity:1}
+.th .pl span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center}
+.ls .sub{font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.ls .sub b{color:var(--text);font-weight:500}
+.mdl{position:fixed;inset:0;z-index:85;background:rgba(2,10,12,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+.mdl[hidden]{display:none}
+.mdl .bx{width:min(100%,420px);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.mdl .bx .th{border:0;border-radius:0}
+.mdl .bx .bd{padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.mdl h2{margin:0;font-family:var(--display);font-size:20px;color:#fff;text-transform:none;letter-spacing:.02em}
+.mdl p{margin:0;color:#c3e3e6;font-size:15px;line-height:1.5}
+.mdl .ok{background:var(--neon);color:#03181b;border:0;border-radius:8px;padding:13px;font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;min-height:46px;text-decoration:none;display:block}
+.mdl .alt{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:11px;font-family:var(--display);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;display:block}
+@media (prefers-reduced-motion:reduce){.th,.th .pl{transition:none}.ls:hover .th{transform:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.style.visibility='hidden';</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../assets/auth.js?v=202612241125"></script>
+<script>TMAuth.guard('../').then(function(s){if(s)document.documentElement.style.visibility='';});</script>
+<div class="wrap" style="max-width:1100px">
+  <header class="topbar">
+    <a class="brand" href="../"><span><b>MAGIC TRADER</b><small>Aulas</small></span></a>
+  </header>
+  <section class="hero" id="hero" aria-labelledby="hero-t"></section>
+  <div id="rows" style="display:flex;flex-direction:column;gap:26px"></div>
+  <p class="foot">As aulas estão sendo gravadas e serão liberadas aqui na área de membros.</p>
+</div>
+<div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdl-t"></div>
+<script>
+(function(){
+  var T={cyan:'#27e6f2',green:'#2fe39b',gold:'#ffc857',red:'#ff4f6d',violet:'#a78bfa'};
+  var ROWS=[
+    {t:'Mentorias',items:[
+      {n:'Mentoria Candles',s:'Leitura de velas',d:'Aprenda a ler cada vela: corpo, pavio, força compradora e vendedora.',m:'32 min',c:'cyan',a:'candles'},
+      {n:'Mentoria Gerenciamento',s:'Banca e risco',d:'Quanto entrar, quando parar e como proteger sua banca nos dias ruins.',m:'28 min',c:'green',a:'steps'},
+      {n:'Mentoria Gale',s:'Entrada e 1º gale',d:'Quando fazer o gale, quanto colocar e por que não passar do limite.',m:'21 min',c:'gold',a:'gale'},
+      {n:'Mentoria Psicologia',s:'Mente do trader',d:'Ansiedade, ganância e disciplina: como seguir o plano sem se sabotar.',m:'26 min',c:'violet',a:'wave'},
+      {n:'Mentoria OTC',s:'OTC x mercado aberto',d:'As diferenças entre OTC e mercado aberto e o que muda na operação.',m:'18 min',c:'red',a:'clock'},
+      {n:'Mentoria Sinais',s:'Leitura do sinal',d:'Ativo, horário, direção e gale: tudo o que o sinal está te dizendo.',m:'15 min',c:'cyan',a:'line'}
+    ]},
+    {t:'Comece por aqui',items:[
+      {n:'Primeiros passos',s:'Conhecendo a corretora',d:'Um tour pela corretora: onde fica cada botão e como abrir uma operação.',m:'12 min',c:'green',a:'line'},
+      {n:'Como ler o sinal',s:'Passo a passo',d:'Entenda cada parte do sinal antes de operar.',m:'9 min',c:'cyan',a:'candles'},
+      {n:'Entrada e gale na prática',s:'Execução',d:'Executando um sinal do início ao fim, com entrada e gale.',m:'14 min',c:'gold',a:'gale'},
+      {n:'1º depósito com segurança',s:'Conta real',d:'Como fazer seu primeiro depósito e começar com um valor seguro.',m:'10 min',c:'green',a:'steps'}
+    ]},
+    {t:'Estratégias',items:[
+      {n:'Suporte e resistência',s:'Análise gráfica',d:'Os pontos onde o preço costuma parar ou virar.',m:'24 min',c:'violet',a:'sr'},
+      {n:'Tendência',s:'Alta, baixa e lateral',d:'Como identificar para onde o mercado está indo.',m:'19 min',c:'cyan',a:'line'},
+      {n:'Padrões de candles',s:'Martelo, engolfo e mais',d:'Os padrões de velas mais usados e o que eles indicam.',m:'27 min',c:'gold',a:'candles'},
+      {n:'Melhores horários',s:'Quando operar',d:'Os horários com mais movimento e quando é melhor ficar de fora.',m:'13 min',c:'red',a:'clock'}
+    ]}
+  ];
+  var UID=0;
+  function rnd(seed){var x=seed%2147483647;if(x<=0)x+=2147483646;return function(){x=x*16807%2147483647;return (x-1)/2147483646;};}
+  function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)+1;}
+  /* desenho de capa (simulado) para cada aula */
+  function art(it,hero){
+    var c=T[it.c],r=rnd(hash(it.n)),W=320,H=180,g='',i,x,y,U='u'+(++UID);
+    var bg='<defs><radialGradient id="'+U+'g" cx="80%" cy="20%" r="90%"><stop offset="0" stop-color="'+c+'" stop-opacity=".35"/><stop offset=".6" stop-color="#062226" stop-opacity="1"/><stop offset="1" stop-color="#03110f"/></radialGradient></defs><rect width="'+W+'" height="'+H+'" fill="url(#'+U+'g)"/>';
+    for(i=1;i<6;i++)g+='<line x1="0" x2="'+W+'" y1="'+(i*30)+'" y2="'+(i*30)+'" stroke="#ffffff" stroke-opacity=".05"/>';
+    var x0=hero?150:120;
+    if(it.a==='candles'||it.a==='sr'){
+      y=95;for(i=0;i<12;i++){var o=y,cl=o+(r()-0.5)*34,hi=Math.min(o,cl)-r()*14,lo=Math.max(o,cl)+r()*14;x=x0+i*16;var up=cl<o,col=up?'#2fe39b':'#ff4f6d';
+        g+='<line x1="'+(x+5)+'" x2="'+(x+5)+'" y1="'+hi+'" y2="'+lo+'" stroke="'+col+'" stroke-width="1.5"/><rect x="'+x+'" y="'+Math.min(o,cl)+'" width="10" height="'+Math.max(3,Math.abs(cl-o))+'" rx="1.5" fill="'+col+'"/>';y=Math.max(40,Math.min(150,cl));}
+      if(it.a==='sr')g+='<line x1="'+(x0-10)+'" x2="'+W+'" y1="58" y2="58" stroke="'+c+'" stroke-width="2" stroke-dasharray="6 5"/><line x1="'+(x0-10)+'" x2="'+W+'" y1="138" y2="138" stroke="'+c+'" stroke-width="2" stroke-dasharray="6 5"/>';
+    }else if(it.a==='line'){
+      var p='',pts=[];y=120;for(i=0;i<=10;i++){x=x0-10+i*19;y=Math.max(35,Math.min(150,y-(r()*28-9)));pts.push(x+','+y);}
+      g+='<polyline points="'+pts.join(' ')+' '+(x0+180)+','+H+' '+(x0-10)+','+H+'" fill="'+c+'" fill-opacity=".12" stroke="none"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round"/>';
+      g+='<circle cx="'+pts[pts.length-1].split(',')[0]+'" cy="'+pts[pts.length-1].split(',')[1]+'" r="5" fill="#fff"/>';
+    }else if(it.a==='steps'){
+      var hs=[30,48,62,84,104,126];for(i=0;i<hs.length;i++){g+='<rect x="'+(x0+i*28)+'" y="'+(160-hs[i])+'" width="20" height="'+hs[i]+'" rx="3" fill="'+c+'" fill-opacity="'+(0.35+i*0.11)+'"/>';}
+      g+='<path d="M'+(x0)+' 120 L'+(x0+150)+' 40" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M'+(x0+150)+' 40 l-14 2 m14 -2 l-4 13" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>';
+    }else if(it.a==='gale'){
+      var vals=['10','20','40'],sz=[34,44,56];for(i=0;i<3;i++){x=x0+10+i*62;g+='<circle cx="'+x+'" cy="95" r="'+(sz[i]/2+6)+'" fill="'+c+'" fill-opacity="'+(0.18+i*0.15)+'" stroke="'+c+'" stroke-width="2"/><text x="'+x+'" y="'+(101+i)+'" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="'+(14+i*5)+'" fill="#fff">'+vals[i]+'</text>';if(i<2)g+='<path d="M'+(x+sz[i]/2+10)+' 95 h'+(62-sz[i]/2-sz[i+1]/2-22)+'" stroke="#fff" stroke-width="2" marker-end="url(#'+U+'a)"/>';}
+      g='<defs><marker id="'+U+'a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>'+g;
+    }else if(it.a==='wave'){
+      for(i=0;i<5;i++){var a=10+i*9,pth='M'+(x0-20)+' 95';for(x=0;x<=200;x+=10)pth+=' L'+(x0-20+x)+' '+(95+Math.sin((x/200)*Math.PI*3+i)*a*(0.5+r()*0.5));g+='<path d="'+pth+'" fill="none" stroke="'+c+'" stroke-opacity="'+(0.25+i*0.15)+'" stroke-width="2"/>';}
+    }else if(it.a==='clock'){
+      var cx=x0+90,cy=92;g+='<circle cx="'+cx+'" cy="'+cy+'" r="58" fill="none" stroke="'+c+'" stroke-width="3"/>';for(i=0;i<12;i++){var an=i/12*Math.PI*2;g+='<line x1="'+(cx+Math.cos(an)*48)+'" y1="'+(cy+Math.sin(an)*48)+'" x2="'+(cx+Math.cos(an)*54)+'" y2="'+(cy+Math.sin(an)*54)+'" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>';}
+      g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-38)+'" stroke="#fff" stroke-width="3" stroke-linecap="round"/><line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+28)+'" y2="'+(cy+12)+'" stroke="'+c+'" stroke-width="3" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#fff"/>';
+    }
+    return '<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+bg+g+'</svg>';
+  }
+  var LOCK='<span class="chip">🔒 Em breve</span>';
+  function card(it,ri,ii){
+    return '<button class="ls" type="button" data-r="'+ri+'" data-i="'+ii+'" style="--c:'+T[it.c]+'" aria-label="'+it.n+', '+it.s+', '+it.m+'. Em breve">'+
+      '<span class="th">'+art(it)+'<span class="tag">'+it.s+'</span><span class="lock" aria-hidden="true">🔒</span><span class="pl" aria-hidden="true"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="#04161a"><path d="M7 4l13 8-13 8z"/></svg></span></span><span class="nm">'+it.n+'</span></span>'+
+      '<span class="sub"><b>'+it.m+'</b>·<span>'+it.s+'</span></span></button>';
+  }
+  var rows=document.getElementById('rows'),h='';
+  ROWS.forEach(function(R,ri){
+    h+='<section class="crow" aria-labelledby="r'+ri+'"><div class="row-h"><h2 id="r'+ri+'">'+R.t+'</h2><span class="arw"><button type="button" data-s="-1" data-t="t'+ri+'" aria-label="Voltar">‹</button><button type="button" data-s="1" data-t="t'+ri+'" aria-label="Avançar">›</button></span></div>'+
+      '<div class="track" id="t'+ri+'">'+R.items.map(function(it,ii){return card(it,ri,ii);}).join('')+'</div></section>';
+  });
+  rows.innerHTML=h;
+  var F=ROWS[0].items[0];
+  var hero=document.getElementById('hero');
+  hero.innerHTML=art(F,true)+'<div class="in"><span class="kick">Destaque · Mentoria</span><h1 id="hero-t">'+F.n+'</h1><p>'+F.d+'</p><div class="meta">'+LOCK+'<span>'+F.m+'</span><span>·</span><span>Módulo 1</span></div><div class="btns"><button class="play" type="button" data-r="0" data-i="0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#04161a" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Assistir</button></div></div>';
+  var mdl=document.getElementById('mdl');
+  function open(it){
+    mdl.innerHTML='<div class="bx" style="--c:'+T[it.c]+'"><span class="th">'+art(it)+'<span class="tag">'+it.s+'</span><span class="nm">'+it.n+'</span></span><div class="bd"><h2 id="mdl-t">🔒 Aula em breve</h2><p>A <b>'+it.n+'</b> está sendo gravada. '+it.d+'</p><p style="font-size:13px;color:var(--muted)">Assim que for liberada, ela aparece aqui.</p><a class="ok" href="../simulador/">Treinar no simulador enquanto isso</a><button class="alt" type="button" id="mdl-x">Fechar</button></div></div>';
+    mdl.hidden=false;document.getElementById('mdl-x').focus();
+    document.getElementById('mdl-x').addEventListener('click',close);
+  }
+  function close(){mdl.hidden=true;}
+  mdl.addEventListener('click',function(e){if(e.target===mdl)close();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!mdl.hidden)close();});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-r][data-i]');if(b){open(ROWS[+b.getAttribute('data-r')].items[+b.getAttribute('data-i')]);return;}
+    var s=e.target.closest('[data-s]');if(s){var t=document.getElementById(s.getAttribute('data-t'));t.scrollBy({left:+s.getAttribute('data-s')*t.clientWidth*0.9,behavior:'smooth'});}
+  });
+})();
+</script>
+<script src="../assets/tm-ui.js?v=202612241125"></script>
+</body>
+</html>

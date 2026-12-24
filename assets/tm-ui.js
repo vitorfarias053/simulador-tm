@@ -95,7 +95,7 @@
     '.tm-live a{margin-left:auto;color:#fff;background:#ff3b5c;border-radius:6px;padding:7px 12px;text-decoration:none;font-weight:600;font-size:13px}' +
     '.tm-corner{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:700 11px "Chakra Petch","IBM Plex Sans",sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:999px;white-space:nowrap;text-decoration:none;min-height:32px;box-sizing:border-box;align-self:center}' +
     '.tm-corner.on{background:rgba(255,59,92,.16);color:#ffb3c0;border:1px solid rgba(255,59,92,.65);box-shadow:0 0 14px rgba(255,59,92,.25)}' +
-    '.tm-corner.off{background:transparent;color:#86b2b6;border:1px solid #164a51;cursor:default}.tm-corner .tm-dot{width:8px;height:8px}' +
+    '.tm-corner.off .tm-dot{background:#4b6b70;animation:none;box-shadow:none}.tm-corner.off{background:transparent;color:#86b2b6;border:1px solid #164a51;cursor:default}.tm-corner .tm-dot{width:8px;height:8px}' +
     '.tm-pill{display:inline-flex;align-items:center;gap:6px;font:700 11px "IBM Plex Sans",sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px;white-space:nowrap}' +
     '.tm-pill.on{background:rgba(255,59,92,.18);color:#ff8fa3;border:1px solid rgba(255,59,92,.6)}' +
     '.tm-pill.off{background:#262a39;color:#a0a7ba;border:1px solid #3c4359}.tm-pill .tm-dot{width:8px;height:8px}' +
@@ -266,7 +266,7 @@
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
   var BASE = (function () { var sc = document.querySelector('script[src*="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js.*$/, '') : ''; })();
   var path = location.pathname;
-  var here = /\/simulador\/?/.test(path) ? 'sim' : /\/calculadora\/?/.test(path) ? 'calc' : 'home';
+  var here = /\/simulador\/?/.test(path) ? 'sim' : /\/calculadora\/?/.test(path) ? 'calc' : /\/aulas\/?/.test(path) ? 'aulas' : 'home';
   var DESK = '(min-width: 900px)';
   var css = '' +
     ':root{--tm-mini:64px;--tm-open:252px}' +
@@ -328,7 +328,7 @@
     row('home', BASE || './', '🏠', 'Início') +
     row('sim', BASE + 'simulador/', '📈', 'Simulador de sinais') +
     row('calc', BASE + 'calculadora/', '🧮', 'Calculadora') +
-    '<div class="row off" aria-disabled="true" title="Aulas de mentoria: em breve"><span class="ic" aria-hidden="true">🎓</span><span class="lb">Aulas</span><span class="soon">EM BREVE</span></div>' +
+    row('aulas', BASE + 'aulas/', '🎓', 'Aulas') +
     '<div class="sp"></div><hr>' +
     '<a class="row" href="' + SUP + '?start=area_membros" target="_blank" rel="noopener" title="Falar com o suporte"><span class="ic" aria-hidden="true"><span class="tg"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5z"/></svg></span></span><span class="lb">Falar com o suporte</span></a>' +
     '<button class="row" type="button" id="tm-out" title="Sair"><span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#86b2b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="lb">Sair</span></button>';
