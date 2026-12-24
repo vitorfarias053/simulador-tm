@@ -274,7 +274,6 @@
     'html.tm-hassb.tm-sb-open body{padding-left:var(--tm-open)}' +
     '@media (max-width:899px){html.tm-hassb.tm-sb-open body{padding-left:var(--tm-mini)}}' +
     'html.tm-hassb.tm-sb-off body{padding-left:0}' +
-    'body{transition:padding-left .25s ease}' +
     '.tm-sb{position:fixed;left:0;top:0;bottom:0;z-index:70;width:var(--tm-mini);background:#061a1d;border-right:1px solid #164a51;display:flex;flex-direction:column;gap:4px;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-x:hidden;overflow-y:auto;transition:width .25s ease;font-family:"IBM Plex Sans","Segoe UI",sans-serif}' +
     'html.tm-sb-open .tm-sb{width:var(--tm-open);box-shadow:8px 0 30px rgba(0,0,0,.35)}' +
     'html.tm-sb-off .tm-sb{display:none}' +
@@ -314,7 +313,7 @@
     'html:not(.tm-sb-open) .tm-sb .lv-t,html:not(.tm-sb-open) .tm-sb .lv-go{display:none}' +
     '.tm-sb .tgl{user-select:none;-webkit-user-select:none}' +
     '.tm-lab{left:calc(var(--tm-mini) + 12px)!important}' +
-    '@media (prefers-reduced-motion:reduce){.tm-sb,body{transition:none}}';
+    '@media (prefers-reduced-motion:reduce){.tm-sb{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var root = document.documentElement;
@@ -508,6 +507,6 @@
     seen = snapshot(); render();
     setInterval(check, 5000);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+  if (document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
   window.TMJourney = { render: render, steps: STEPS, ranks: RANKS, demo: function () { pushToast('Aprovação', 'Seu nível agora é OURO. Próximo passo: monte seu gerenciamento.'); } };
 })();
