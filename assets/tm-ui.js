@@ -93,6 +93,9 @@
     '.tm-dot{width:10px;height:10px;border-radius:50%;background:#ff3b5c;box-shadow:0 0 0 0 rgba(255,59,92,.7);animation:tmLive 1.6s infinite;flex:none}' +
     '.tm-live.off .tm-dot{background:#4b6b70;animation:none}' +
     '.tm-live a{margin-left:auto;color:#fff;background:#ff3b5c;border-radius:6px;padding:7px 12px;text-decoration:none;font-weight:600;font-size:13px}' +
+    '.tm-corner{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font:700 11px "Chakra Petch","IBM Plex Sans",sans-serif;letter-spacing:.08em;padding:7px 11px;border-radius:999px;white-space:nowrap;text-decoration:none;min-height:32px;box-sizing:border-box;align-self:center}' +
+    '.tm-corner.on{background:rgba(255,59,92,.16);color:#ffb3c0;border:1px solid rgba(255,59,92,.65);box-shadow:0 0 14px rgba(255,59,92,.25)}' +
+    '.tm-corner.off{background:transparent;color:#86b2b6;border:1px solid #164a51;cursor:default}.tm-corner .tm-dot{width:8px;height:8px}' +
     '.tm-pill{display:inline-flex;align-items:center;gap:6px;font:700 11px "IBM Plex Sans",sans-serif;letter-spacing:.06em;padding:5px 9px;border-radius:999px;white-space:nowrap}' +
     '.tm-pill.on{background:rgba(255,59,92,.18);color:#ff8fa3;border:1px solid rgba(255,59,92,.6)}' +
     '.tm-pill.off{background:#262a39;color:#a0a7ba;border:1px solid #3c4359}.tm-pill .tm-dot{width:8px;height:8px}' +
@@ -187,13 +190,20 @@
 
   function renderLive() {
     var s = status();
-    var slot = document.getElementById('tm-live');
-    if (slot) {
-      slot.className = 'tm-live ' + (s.live ? 'on' : 'off');
-      slot.innerHTML = s.live
-        ? '<span class="tm-dot"></span><span><b>AO VIVO</b> · sessão das ' + s.start + ' acontecendo agora</span><a href="' + esc(supLink('quero_operar')) + '" target="_blank" rel="noopener" class="tm-live-cta">Operar agora</a>'
-        : '<span class="tm-dot"></span><span>Próxima sessão às <b>' + s.next + '</b> · em ' + fmtUntil(s.until) + '</span>';
-      var cta = slot.querySelector('.tm-live-cta'); if (cta) cta.addEventListener('click', function () { copy('Olá! Vi que a sessão está ao vivo e quero operar com vocês.'); });
+    var old = document.getElementById('tm-live'); if (old) old.hidden = true;
+    var mv = document.getElementById('v-menu');
+    var hdr = mv ? mv.querySelector('header') : document.querySelector('header.topbar, header.brandbar');
+    if (hdr) {
+      var cp = document.getElementById('tm-corner');
+      if (!cp) {
+        cp = document.createElement('a'); cp.id = 'tm-corner'; cp.target = '_blank'; cp.rel = 'noopener';
+        cp.addEventListener('click', function (e) { if (!status().live) { e.preventDefault(); return; } copy('Olá! Vi que a sessão está ao vivo e quero operar com vocês.'); });
+        hdr.appendChild(cp);
+      }
+      cp.className = 'tm-corner ' + (s.live ? 'on' : 'off');
+      cp.href = s.live ? supLink('quero_operar') : '#';
+      cp.setAttribute('aria-label', s.live ? 'Sessão das ' + s.start + ' ao vivo agora. Toque para operar com a gente' : 'Próxima sessão às ' + s.next);
+      cp.innerHTML = '<span class="tm-dot"></span>' + (s.live ? 'AO VIVO' : 'Próx. ' + s.next);
     }
     var top = document.querySelector('#v-broker .qx-top');
     if (top) {
@@ -239,72 +249,101 @@
   window.TMPop = { show: show, fire: function (ev, d) { window.dispatchEvent(new CustomEvent('tm:' + ev, { detail: d })); } };
 })();
 
-/* ===== Menu de navegação (☰) em todas as páginas da área de membros ===== */
+/* ===== Menu lateral (canto esquerdo): aberto no computador, recolhido em ícones no celular ===== */
 (function () {
   var C = window.TM_CONFIG || {};
   var SUP = C.SUPORTE_URL || 'https://t.me/SuporteTraderMagicoOficial_bot';
   var BASE = (function () { var sc = document.querySelector('script[src$="tm-ui.js"]'); return sc ? sc.getAttribute('src').replace(/assets\/tm-ui\.js$/, '') : ''; })();
   var path = location.pathname;
   var here = /\/simulador\/?/.test(path) ? 'sim' : /\/calculadora\/?/.test(path) ? 'calc' : 'home';
+  var DESK = '(min-width: 900px)';
   var css = '' +
-    '.tm-mbtn{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#0a2529;border:1px solid #164a51;color:#dff6f7;border-radius:8px;padding:8px 12px;min-height:40px;font:600 13px "Chakra Petch","Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}' +
-    '.tm-mbtn:hover{border-color:#27e6f2}.tm-mbtn[hidden]{display:none}' +
-    '.tm-mbtn i{display:block;width:16px;height:2px;background:#27e6f2;box-shadow:0 5px 0 #27e6f2,0 -5px 0 #27e6f2;margin:5px 0}' +
-    '.tm-drw{position:fixed;inset:0;z-index:90;background:rgba(2,10,12,.7);display:flex;justify-content:flex-end}' +
-    '.tm-drw[hidden]{display:none}' +
-    '.tm-drw nav{width:min(84vw,320px);height:100%;background:#071c1f;border-left:1px solid #164a51;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;overflow-y:auto;animation:tmDrw .25s ease-out;font-family:"IBM Plex Sans","Segoe UI",sans-serif}' +
-    '.tm-drw .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}' +
-    '.tm-drw .hd b{font:700 14px "Chakra Petch",sans-serif;letter-spacing:.3em;color:#27e6f2;text-shadow:0 0 12px rgba(39,230,242,.5)}' +
-    '.tm-drw .x{background:none;border:1px solid #164a51;color:#dff6f7;border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}' +
-    '.tm-drw a,.tm-drw .it{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:10px;color:#dff6f7;text-decoration:none;font-size:16px;border:1px solid transparent;background:none;width:100%;text-align:left;font-family:inherit;cursor:pointer;min-height:48px}' +
-    '.tm-drw a:hover,.tm-drw .it:hover{background:#0a2529;border-color:#164a51}' +
-    '.tm-drw a.on{background:rgba(39,230,242,.1);border-color:#27e6f2;color:#fff}' +
-    '.tm-drw .ic{width:24px;text-align:center;font-size:18px}' +
-    '.tm-drw .soon{margin-left:auto;white-space:nowrap;flex:none;font:600 11px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#ffc857;border:1px solid #6b5520;border-radius:999px;padding:3px 8px}' +
-    '.tm-drw .off{opacity:.6;cursor:default}.tm-drw .off:hover{background:none;border-color:transparent}' +
-    '.tm-drw .sp{flex:1}.tm-drw .tg{background:#229ED9;color:#fff;justify-content:center;font-weight:600}.tm-drw .tg:hover{background:#229ED9;filter:brightness(1.1)}' +
-    '.tm-drw .out{color:#86b2b6;justify-content:center;border-color:#164a51}' +
-    '@media (max-width:400px){.tm-mbtn{padding:8px 12px}.tm-mbtn .l{display:none}}' +
-    '@keyframes tmDrw{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}' +
-    '@media (prefers-reduced-motion:reduce){.tm-drw nav{animation:none}}';
+    ':root{--tm-mini:64px;--tm-open:252px}' +
+    'html.tm-hassb body{padding-left:var(--tm-mini)}' +
+    'html.tm-hassb.tm-sb-open body{padding-left:var(--tm-open)}' +
+    '@media (max-width:899px){html.tm-hassb.tm-sb-open body{padding-left:var(--tm-mini)}}' +
+    'html.tm-hassb.tm-sb-off body{padding-left:0}' +
+    'body{transition:padding-left .25s ease}' +
+    '.tm-sb{position:fixed;left:0;top:0;bottom:0;z-index:70;width:var(--tm-mini);background:#061a1d;border-right:1px solid #164a51;display:flex;flex-direction:column;gap:4px;padding:12px 8px calc(12px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-x:hidden;overflow-y:auto;transition:width .25s ease;font-family:"IBM Plex Sans","Segoe UI",sans-serif}' +
+    'html.tm-sb-open .tm-sb{width:var(--tm-open);box-shadow:8px 0 30px rgba(0,0,0,.35)}' +
+    'html.tm-sb-off .tm-sb{display:none}' +
+    '.tm-sbk{position:fixed;inset:0;z-index:69;background:rgba(2,10,12,.6);display:none}' +
+    '@media (max-width:899px){html.tm-sb-open:not(.tm-sb-off) .tm-sbk{display:block}}' +
+    '.tm-sb .row{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:10px;color:#dff6f7;text-decoration:none;border:1px solid transparent;background:none;font:500 15px "IBM Plex Sans",sans-serif;cursor:pointer;width:100%;box-sizing:border-box;text-align:left;white-space:nowrap}' +
+    '.tm-sb .row:hover{background:#0a2529;border-color:#164a51}' +
+    '.tm-sb .row.on{background:rgba(39,230,242,.1);border-color:#27e6f2;color:#fff}' +
+    '.tm-sb .ic{width:22px;flex:none;text-align:center;font-size:18px;line-height:1}' +
+    '.tm-sb .lb{overflow:hidden;text-overflow:ellipsis;transition:opacity .2s}' +
+    'html:not(.tm-sb-open) .tm-sb .lb,html:not(.tm-sb-open) .tm-sb .soon,html:not(.tm-sb-open) .tm-sb .rk-txt{display:none}' +
+    '@media (max-width:480px){html.tm-hassb:not(.tm-sb-off) header .tm-mask{display:none}html.tm-hassb:not(.tm-sb-off) header .brand b,html.tm-hassb:not(.tm-sb-off) header #brand{letter-spacing:.14em;font-size:14px}html.tm-hassb:not(.tm-sb-off) header .brand small{letter-spacing:.1em}html.tm-hassb header{flex-wrap:nowrap;align-items:center}.tm-corner{padding:6px 9px;font-size:10px;gap:5px}}' +
+    'html:not(.tm-sb-open) .tm-sb .row{padding:0;justify-content:center}' +
+    '.tm-sb .tg{width:22px;height:22px;border-radius:50%;background:#229ED9;display:inline-flex;align-items:center;justify-content:center}' +
+    '.tm-sb .soon{margin-left:auto;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.08em;color:#ffc857;border:1px solid #6b5520;border-radius:999px;padding:2px 7px;flex:none}' +
+    '.tm-sb .off{opacity:.55;cursor:default}.tm-sb .off:hover{background:none;border-color:transparent}' +
+    '.tm-sb .tgl{color:#27e6f2}.tm-sb .tgl i{display:block;width:18px;height:2px;background:#27e6f2;box-shadow:0 6px 0 #27e6f2,0 -6px 0 #27e6f2}' +
+    '.tm-sb .sp{flex:1;min-height:8px}.tm-sb hr{border:0;border-top:1px solid #164a51;margin:6px 4px;width:calc(100% - 8px)}' +
+    '.tm-sb .rk{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;border:1px solid #164a51;background:#0a2529;margin:6px 0;text-decoration:none;color:#dff6f7;cursor:pointer;width:100%;box-sizing:border-box;text-align:left}' +
+    'html:not(.tm-sb-open) .tm-sb .rk{padding:6px 0;justify-content:center;border-color:transparent;background:none}' +
+    '.tm-sb .rk-b{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--g);box-shadow:0 0 0 2px rgba(255,255,255,.12),0 0 16px var(--gl)}' +
+    '.tm-sb .rk-txt{min-width:0;flex:1;transition:opacity .2s}' +
+    '.tm-sb .rk-txt small{display:block;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.16em;color:#86b2b6;text-transform:uppercase}' +
+    '.tm-sb .rk-txt b{display:block;font:700 18px "Chakra Petch",sans-serif;letter-spacing:.06em;color:var(--c);text-transform:uppercase}' +
+    '.tm-sb .rk-bar{display:flex;gap:3px;margin:6px 0 4px}.tm-sb .rk-bar i{flex:1;height:4px;border-radius:2px;background:#164a51}.tm-sb .rk-bar i.on{background:var(--c)}' +
+    '.tm-sb .rk-nx{font-size:12px;color:#86b2b6;white-space:normal;line-height:1.35}.tm-sb .rk-nx b{color:#dff6f7;font:600 12px "IBM Plex Sans",sans-serif;letter-spacing:0;text-transform:none;display:inline}' +
+    '.tm-lab{left:calc(var(--tm-mini) + 12px)!important}' +
+    '@media (prefers-reduced-motion:reduce){.tm-sb,body{transition:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  var drw = document.createElement('div'); drw.className = 'tm-drw'; drw.hidden = true;
-  drw.innerHTML = '<nav aria-label="Menu da área de membros">' +
-    '<div class="hd"><b>MAGIC TRADER</b><button class="x" type="button" aria-label="Fechar menu">×</button></div>' +
-    '<a href="' + BASE + '" class="' + (here === 'home' ? 'on' : '') + '"><span class="ic" aria-hidden="true">🏠</span>Início</a>' +
-    '<a href="' + BASE + 'simulador/" class="' + (here === 'sim' ? 'on' : '') + '"><span class="ic" aria-hidden="true">📈</span>Simulador de sinais</a>' +
-    '<a href="' + BASE + 'calculadora/" class="' + (here === 'calc' ? 'on' : '') + '"><span class="ic" aria-hidden="true">🧮</span>Calculadora de gerenciamento</a>' +
-    '<div class="it off" aria-disabled="true"><span class="ic" aria-hidden="true">🎓</span>Aulas de mentoria<span class="soon">EM BREVE</span></div>' +
-    '<div class="sp"></div>' +
-    '<a class="tg" href="' + SUP + '?start=area_membros" target="_blank" rel="noopener">Falar com o suporte</a>' +
-    '<button class="it out" type="button" id="tm-out">Sair</button></nav>';
-  function open() { drw.hidden = false; try { drw.querySelector('.x').focus(); } catch (e) {} }
-  function close() { drw.hidden = true; }
-  drw.addEventListener('click', function (e) { if (e.target === drw) close(); });
-  drw.querySelector('.x').addEventListener('click', close);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drw.hidden) close(); });
-  drw.querySelector('#tm-out').addEventListener('click', function () {
-    var go = function () { location.href = BASE || './'; };
-    try { if (window.TMAuth) { Promise.resolve(TMAuth.signOut()).then(go, go); return; } } catch (e) {}
-    go();
+  var root = document.documentElement;
+  var sb = document.createElement('aside'); sb.className = 'tm-sb'; sb.setAttribute('aria-label', 'Menu da área de membros');
+  var bk = document.createElement('div'); bk.className = 'tm-sbk';
+  function row(key, href, ic, label) { return '<a class="row' + (here === key ? ' on' : '') + '" href="' + href + '" title="' + label + '"' + (here === key ? ' aria-current="page"' : '') + '><span class="ic" aria-hidden="true">' + ic + '</span><span class="lb">' + label + '</span></a>'; }
+  sb.innerHTML =
+    '<button class="row tgl" type="button" id="tm-sbt" aria-expanded="false" title="Abrir ou recolher o menu"><span class="ic" aria-hidden="true"><i></i></span><span class="lb">Recolher menu</span></button>' +
+    '<button class="rk" type="button" id="tm-sb-rank" title="Seu nível"></button>' +
+    row('home', BASE || './', '🏠', 'Início') +
+    row('sim', BASE + 'simulador/', '📈', 'Simulador de sinais') +
+    row('calc', BASE + 'calculadora/', '🧮', 'Calculadora') +
+    '<div class="row off" aria-disabled="true" title="Aulas de mentoria: em breve"><span class="ic" aria-hidden="true">🎓</span><span class="lb">Aulas</span><span class="soon">EM BREVE</span></div>' +
+    '<div class="sp"></div><hr>' +
+    '<a class="row" href="' + SUP + '?start=area_membros" target="_blank" rel="noopener" title="Falar com o suporte"><span class="ic" aria-hidden="true"><span class="tg"><svg width="13" height="13" viewBox="0 0 24 24" fill="#fff"><path d="M21.5 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5z"/></svg></span></span><span class="lb">Falar com o suporte</span></a>' +
+    '<button class="row" type="button" id="tm-out" title="Sair"><span class="ic" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#86b2b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="lb">Sair</span></button>';
+
+  function desk() { return window.matchMedia && window.matchMedia(DESK).matches; }
+  function pref() { try { return localStorage.getItem('tm_sb'); } catch (e) { return null; } }
+  function setOpen(open, remember) {
+    root.classList.toggle('tm-sb-open', !!open);
+    var t = sb.querySelector('#tm-sbt'); if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (remember && desk()) { try { localStorage.setItem('tm_sb', open ? 'open' : 'mini'); } catch (e) {} }
+  }
+  /* no computador começa aberto (a não ser que o lead tenha recolhido); no celular fica só nos ícones */
+  setOpen(desk() ? pref() !== 'mini' : false, false);
+  root.classList.add('tm-hassb');
+
+  sb.addEventListener('click', function (e) {
+    if (e.target.closest('#tm-sbt')) { setOpen(!root.classList.contains('tm-sb-open'), true); return; }
+    if (e.target.closest('#tm-sb-rank')) { if (!root.classList.contains('tm-sb-open')) setOpen(true, false); else location.href = (BASE || './') + (here === 'home' ? '#tm-level' : ''); return; }
+    if (e.target.closest('#tm-out')) {
+      var go = function () { location.href = BASE || './'; };
+      try { if (window.TMAuth) { Promise.resolve(TMAuth.signOut()).then(go, go); return; } } catch (x) {}
+      go();
+    }
   });
+  bk.addEventListener('click', function () { setOpen(false, false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !desk() && root.classList.contains('tm-sb-open')) setOpen(false, false); });
 
-  var btn = document.createElement('button');
-  btn.className = 'tm-mbtn'; btn.type = 'button'; btn.setAttribute('aria-label', 'Abrir menu');
-  btn.innerHTML = '<i aria-hidden="true"></i><span class="l">Menu</span>';
-  btn.addEventListener('click', open);
-
+  /* some na tela de login e durante a operação na corretora */
+  function sync() {
+    var lg = document.getElementById('v-login'), br = document.getElementById('v-broker');
+    var off = !!(lg && !lg.hidden) || !!(br && !br.hidden);
+    root.classList.toggle('tm-sb-off', off);
+  }
   function mount() {
-    document.body.appendChild(drw);
-    var menuView = document.getElementById('v-menu');
-    var header = menuView ? menuView.querySelector('header') : document.querySelector('header.topbar, header.brandbar');
-    if (!header) return;
-    var out = header.querySelector('#btn-out');
-    if (out) { out.style.setProperty('display', 'none', 'important'); header.insertBefore(btn, out); } else header.appendChild(btn);
-    var back = header.querySelector('a.sub'); if (back) back.style.setProperty('display', 'none', 'important');
-    /* durante a operação na corretora de treino o menu some, para o lead não sair no meio */
-    setInterval(function () { var br = document.getElementById('v-broker'); btn.hidden = !!(br && !br.hidden); if (btn.hidden) close(); }, 500);
+    document.body.appendChild(bk); document.body.appendChild(sb);
+    var out = document.getElementById('btn-out'); if (out) out.style.setProperty('display', 'none', 'important');
+    var back = document.querySelector('header a.sub'); if (back) back.style.setProperty('display', 'none', 'important');
+    sync(); setInterval(sync, 400);
+    if (window.TMJourney) TMJourney.render();
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();
@@ -319,9 +358,18 @@
   var STEPS = [
     { key: 'treinou', name: 'Treino', t: 'Faça o treino no simulador', d: 'Leva uns 10 minutos: você executa um sinal numa corretora de treino.', btn: 'Fazer o treino', href: 'simulador/' },
     { key: 'aprovado', name: 'Aprovação', t: 'Seja aprovado no simulador', d: 'Tire nota 8 ou mais e ganhe seu certificado de execução.', btn: 'Treinar agora', href: 'simulador/' },
-    { key: 'calc', name: 'Gerenciamento', t: 'Monte seu gerenciamento', d: 'Na calculadora, veja o valor da entrada e do gale para a sua banca.', btn: 'Abrir a calculadora', href: 'calculadora/' },
+    { key: 'calc', name: 'Gerenciamento', short: 'Gestão', t: 'Monte seu gerenciamento', d: 'Na calculadora, veja o valor da entrada e do gale para a sua banca.', btn: 'Abrir a calculadora', href: 'calculadora/' },
     { key: 'operar', name: 'Ao vivo', t: 'Opere ao vivo com a gente', d: 'Chame o suporte e entre na próxima sessão de sinais.', btn: 'Quero operar com vocês', href: 'tg' }
   ];
+  /* nível do lead pelo número de etapas concluídas */
+  var RANKS = [
+    { name: 'Bronze', c: '#e0a370', g: 'linear-gradient(145deg,#f1bd8d,#9a5a2a)', gl: 'rgba(224,163,112,.35)' },
+    { name: 'Prata', c: '#d5dbe3', g: 'linear-gradient(145deg,#ffffff,#8c97a6)', gl: 'rgba(213,219,227,.35)' },
+    { name: 'Ouro', c: '#ffc857', g: 'linear-gradient(145deg,#ffe7a0,#d4950f)', gl: 'rgba(255,200,87,.45)' },
+    { name: 'Platina', c: '#9fe8e3', g: 'linear-gradient(145deg,#f2fffe,#6cc2bb)', gl: 'rgba(159,232,227,.45)' },
+    { name: 'Diamante', c: '#7fdcff', g: 'linear-gradient(145deg,#dcfbff,#2fa8e8)', gl: 'rgba(127,220,255,.6)' }
+  ];
+  var GEM = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11l4 6L12 21 2.5 9z" fill="rgba(0,0,0,.18)" stroke="rgba(0,0,0,.45)" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 9h19M9 3l-2.5 6L12 21l5.5-12L15 3" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1.2" stroke-linejoin="round"/></svg>';
   function get(k) { try { return localStorage.getItem('tm_j_' + k) === '1'; } catch (e) { return false; } }
   function set(k) { try { localStorage.setItem('tm_j_' + k, '1'); } catch (e) {} }
   function doneCount() { var n = 0; STEPS.forEach(function (s) { if (get(s.key)) n++; }); return n; }
@@ -347,7 +395,7 @@
     '.tm-jr .nx p{margin:0;font-size:14px;color:#c3e3e6;line-height:1.45}.tm-jr .nx p b{color:#fff}' +
     '.tm-jr .nx a{display:block;text-align:center;background:#27e6f2;color:#03181b;text-decoration:none;border-radius:8px;padding:13px;font:700 15px "Chakra Petch",sans-serif;letter-spacing:.03em;min-height:46px}' +
     '.tm-jr .nx a.tg{background:#229ED9;color:#fff}.tm-jr .nx a.gold{background:#ffc857;color:#2a1d00}' +
-    '.tm-jrd{display:block;background:#0a2529;border:1px solid #164a51;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:#dff6f7;text-decoration:none;font-family:"IBM Plex Sans",sans-serif}' +
+    '.tm-jrd-x{display:block;background:#0a2529;border:1px solid #164a51;border-radius:10px;padding:10px 12px;margin-bottom:8px;color:#dff6f7;text-decoration:none;font-family:"IBM Plex Sans",sans-serif}' +
     '.tm-jrd small{display:block;font:600 10px "Chakra Petch",sans-serif;letter-spacing:.14em;color:#86b2b6;text-transform:uppercase}.tm-jrd b{display:block;font:600 14px "IBM Plex Sans",sans-serif;margin:2px 0 8px}' +
     '.tm-jrd .bar{display:flex;gap:4px}.tm-jrd .bar i{flex:1;height:4px;border-radius:2px;background:#164a51}.tm-jrd .bar i.on{background:#2fe39b}' +
     '.tm-toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;width:min(92vw,380px);background:#0a2529;border:1px solid #2fe39b;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 34px rgba(0,0,0,.55);font-family:"IBM Plex Sans",sans-serif;color:#dff6f7;animation:tmTo .4s ease-out}' +
@@ -381,7 +429,9 @@
       if (newly.length) {
         var c = current(), last = newly[newly.length - 1];
         var names = newly.map(function (i) { return STEPS[i].name; }).join(' e ');
-        pushToast(names, c >= 0 ? 'Próximo passo: ' + STEPS[c].t.toLowerCase() + '.' : 'Jornada completa! Agora é operar com a gente.');
+        var before = 0; seen.forEach(function (v) { if (v) before++; });
+        var R = RANKS[Math.min(doneCount(), RANKS.length - 1)], up = doneCount() > before ? 'Seu nível agora é ' + R.name.toUpperCase() + '. ' : '';
+        pushToast(names, up + (c >= 0 ? 'Próximo passo: ' + STEPS[c].t.toLowerCase() + '.' : 'Agora é operar com a gente!'));
       }
     }
     seen = now; render();
@@ -404,14 +454,18 @@
       slot.innerHTML = '<div class="tm-jr"><div class="hd"><b>Sua jornada</b><span>' + n + ' de ' + STEPS.length + ' etapas</span></div>' +
         '<ol><span class="ln" style="width:' + lnw + '%" aria-hidden="true"></span>' + STEPS.map(function (s, i) {
           var cls = get(s.key) ? 'ok' : (i === c ? 'now' : '');
-          return '<li class="' + cls + '"><span class="c" aria-hidden="true">' + (get(s.key) ? '✓' : i + 1) + '</span>' + s.name + '<span style="position:absolute;left:-9999px">' + (get(s.key) ? ' (concluída)' : i === c ? ' (etapa atual)' : '') + '</span></li>';
+          return '<li class="' + cls + '"><span class="c" aria-hidden="true">' + (get(s.key) ? '✓' : i + 1) + '</span>' + (s.short || s.name) + '<span style="position:absolute;left:-9999px">' + (get(s.key) ? ' (concluída)' : i === c ? ' (etapa atual)' : '') + '</span></li>';
         }).join('') + '</ol>' + nx + '</div>';
     }
-    var nav = document.querySelector('.tm-drw nav');
-    if (nav) {
-      var box = nav.querySelector('.tm-jrd');
-      if (!box) { box = document.createElement('a'); box.className = 'tm-jrd'; box.href = BASE; nav.insertBefore(box, nav.children[1] || null); }
-      box.innerHTML = '<small>Sua jornada · ' + n + ' de ' + STEPS.length + '</small><b>' + (c >= 0 ? 'Próximo: ' + STEPS[c].name : 'Jornada completa') + '</b><span class="bar" aria-hidden="true">' + STEPS.map(function (s) { return '<i class="' + (get(s.key) ? 'on' : '') + '"></i>'; }).join('') + '</span>';
+    var rk = document.getElementById('tm-sb-rank');
+    if (rk) {
+      var R = RANKS[Math.min(n, RANKS.length - 1)], NR = RANKS[n + 1];
+      rk.style.setProperty('--c', R.c); rk.style.setProperty('--g', R.g); rk.style.setProperty('--gl', R.gl);
+      rk.setAttribute('aria-label', 'Seu nível: ' + R.name + (NR ? '. Próximo nível: ' + NR.name : ''));
+      rk.title = 'Seu nível: ' + R.name;
+      rk.innerHTML = '<span class="rk-b">' + GEM + '</span><span class="rk-txt"><small>Seu nível</small><b>' + R.name + '</b>' +
+        '<span class="rk-bar" aria-hidden="true">' + STEPS.map(function (s2, i) { return '<i class="' + (i < n ? 'on' : '') + '"></i>'; }).join('') + '</span>' +
+        '<span class="rk-nx">' + (NR ? 'Para <b>' + NR.name + '</b>: ' + STEPS[c].t.toLowerCase() : 'Nível máximo! Agora é operar com a gente.') + '</span></span>';
     }
   }
 
@@ -427,5 +481,5 @@
     setInterval(check, 5000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
-  window.TMJourney = { render: render, steps: STEPS, demo: function () { pushToast('Aprovação', 'Próximo passo: monte seu gerenciamento.'); } };
+  window.TMJourney = { render: render, steps: STEPS, ranks: RANKS, demo: function () { pushToast('Aprovação', 'Seu nível agora é OURO. Próximo passo: monte seu gerenciamento.'); } };
 })();
